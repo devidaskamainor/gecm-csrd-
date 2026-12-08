@@ -1,0 +1,8 @@
+<div class="text-center py-4 px-3 text-muted">
+  <i class="fa-solid {{ empty_icon|default('fa-folder-open') }} fa-2x mb-2 d-block text-secondary"></i>
+  <div class="fw-semibold">{{ empty_title|default('No records found') }}</div>
+  {% if empty_message %}<div class="small mt-1">{{ empty_message }}</div>{% endif %}
+  {% if empty_action_url %}
+    <a href="{{ empty_action_url }}" class="btn btn-sm btn-outline-primary mt-2">{{ empty_action_label|default('Take Action') }}</a>
+  {% endif %}
+</div>

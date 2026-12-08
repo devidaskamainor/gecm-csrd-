@@ -1,0 +1,175 @@
+{% extends "principal/principal_base.html" %}
+{% block title %}Principal Review {{ app.application_uid }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('principal.dashboard') }}">Principal</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('principal.applications') }}">Applications</a></li>
+<li class="breadcrumb-item active">{{ app.application_uid }}</li>
+{% endblock %}
+{% block dashboard_content %}
+{% set label, color = app.status|status_badge %}
+<div class="card border shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-bold text-primary">Application <code>{{ app.application_uid }}</code> &mdash; {{ app.doc_name }}</span>
+    <span class="badge bg-{{ color }}">{{ label }}</span>
+  </div>
+  <div class="card-body small">
+    <div class="row g-3">
+      <div class="col-md-4"><strong>Student:</strong> {{ app.student_name }} (<code>{{ app.usn }}</code>)</div>
+      <div class="col-md-4"><strong>Department:</strong> {{ app.dept_name }}</div>
+      <div class="col-md-4"><strong>Semester:</strong> {{ app.semester }} ({{ app.academic_year }})</div>
+      <div class="col-12"><strong>Purpose:</strong> {{ app.purpose }}</div>
+      {% if app.supporting_doc_path %}
+        <div class="col-12">
+          <strong>Supporting Document:</strong>
+          <a href="{{ url_for('principal.view_supporting', app_id=app.id) }}" target="_blank" class="btn btn-sm btn-outline-info ms-2">
+            <i class="fa-solid fa-paperclip me-1"></i>View Attachment
+          </a>
+        </div>
+      {% endif %}
+    </div>
+    {% if hod_reviews %}
+      <div class="alert alert-info mt-3 mb-0">
+        <strong>Latest HOD Verification ({{ hod_reviews[0].hod_name }}):</strong>
+        {{ hod_reviews[0].decision|upper }} &mdash; {{ hod_reviews[0].remarks or 'No remarks' }}
+        <span class="text-muted">({{ hod_reviews[0].decided_at }})</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% include "partials/tracker.html" %}
+
+{% if app.status == 'hod_approved' %}
+<div class="card border-primary shadow-sm mb-4">
+  <div class="card-header bg-primary text-white fw-bold">Principal Final Decision</div>
+  <div class="card-body">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3 mb-3">
+        <div class="col-md-8">
+          <label class="form-label small fw-semibold">Remarks (Required for Reject or Return for Clarification)</label>
+          <textarea name="remarks" class="form-control" rows="2" placeholder="Enter approval note, rejection reason, or clarification instructions..."></textarea>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Return Target (if Returning)</label>
+          <select name="returned_to_stage" class="form-select">
+            <option value="hod_review">Return to HOD Review</option>
+            <option value="submitted">Return to Student</option>
+          </select>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="decision" value="approved" class="btn btn-success fw-semibold">
+          <i class="fa-solid fa-check me-1"></i>First Approve (Forward to Admin Office)
+        </button>
+        <button type="submit" name="decision" value="returned" class="btn btn-warning fw-semibold">
+          <i class="fa-solid fa-rotate-left me-1"></i>Return for Clarification
+        </button>
+        <button type="submit" name="decision" value="rejected" class="btn btn-danger fw-semibold">
+          <i class="fa-solid fa-xmark me-1"></i>Reject Application
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% elif app.status == 'admin_verified' %}
+<div class="card border-success shadow-sm mb-4">
+  <div class="card-header bg-success text-white fw-bold">
+    <i class="fa-solid fa-stamp me-2"></i>Stage 5: Principal Final Digital Verification &amp; Issuance
+  </div>
+  <div class="card-body">
+    {% if admin_verifications %}
+      <div class="alert alert-info small mb-3">
+        <strong>Admin Office Verification:</strong> {{ admin_verifications[0].admin_name }} ({{ admin_verifications[0].decided_at }}) &mdash; {{ admin_verifications[0].remarks or 'Verified' }}
+      </div>
+    {% endif %}
+    <div class="mb-3">
+      <a href="{{ url_for('principal.preview_draft', app_id=app.id) }}" target="_blank" class="btn btn-outline-primary btn-sm fw-semibold">
+        <i class="fa-solid fa-eye me-1"></i>Preview Document PDF Before Signing
+      </a>
+    </div>
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="stage" value="final_verification">
+      <div class="row g-3 mb-3">
+        <div class="col-md-8">
+          <label class="form-label small fw-semibold">Final Verification Remarks (Mandatory if rejecting/returning)</label>
+          <input type="text" name="remarks" class="form-control" placeholder="e.g., Digitally verified and approved for issuance.">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">If Returning, Return To</label>
+          <select name="returned_to_stage" class="form-select">
+            <option value="admin_processing">Admin Office</option>
+            <option value="hod_review">HOD Review</option>
+            <option value="submitted">Student</option>
+          </select>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="decision" value="verified" class="btn btn-success fw-semibold">
+          <i class="fa-solid fa-signature me-1"></i>Digitally Verify &amp; Issue Final PDF
+        </button>
+        <button type="submit" name="decision" value="returned" class="btn btn-warning fw-semibold">
+          <i class="fa-solid fa-rotate-left me-1"></i>Return for Corrections
+        </button>
+        <button type="submit" name="decision" value="rejected" class="btn btn-danger fw-semibold">
+          <i class="fa-solid fa-xmark me-1"></i>Reject Application
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if app.status == 'issued' %}
+<div class="card border-danger shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold text-danger">Certificate Revocation &amp; Re-issuance</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <form method="POST" action="{{ url_for('principal.revoke_document', app_id=app.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label small fw-semibold">Revoke Issued Certificate *</label>
+          <div class="input-group input-group-sm">
+            <input type="text" name="reason" class="form-control" placeholder="Official revocation reason" required>
+            <button type="submit" class="btn btn-danger fw-semibold">Revoke</button>
+          </div>
+        </form>
+      </div>
+      <div class="col-md-6">
+        <form method="POST" action="{{ url_for('principal.reissue_document', app_id=app.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label small fw-semibold">Re-issue Certificate</label>
+          <div class="input-group input-group-sm">
+            <input type="text" name="reason" class="form-control" value="Authorized re-issuance">
+            <button type="submit" class="btn btn-warning fw-semibold">Re-issue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card border shadow-sm">
+  <div class="card-header bg-white fw-bold text-primary">Principal Decision Audit History</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 small">
+      <thead class="table-light"><tr><th>Timestamp</th><th>Principal</th><th>Decision</th><th>Returned To</th><th>Remarks</th></tr></thead>
+      <tbody>
+        {% for p in principal_history %}
+          <tr>
+            <td>{{ p.decided_at }}</td>
+            <td>{{ p.principal_name }}</td>
+            <td><span class="badge bg-secondary text-uppercase">{{ p.decision }}</span></td>
+            <td>{{ p.returned_to_stage or '-' }}</td>
+            <td>{{ p.remarks or '-' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No Principal decisions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

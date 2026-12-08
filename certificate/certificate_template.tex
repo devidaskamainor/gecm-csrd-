@@ -1,0 +1,135 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{tabularx}
+\usepackage{qrcode}
+\usepackage{seqsplit}
+\usepackage{eso-pic}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{ifthen}
+
+\definecolor{gecmnavy}{HTML}{142F7B}
+\definecolor{gecmgold}{HTML}{B8860B}
+\definecolor{gecmteal}{HTML}{0F5757}
+
+\input{data.tex}
+
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[gecmnavy,line width=2pt] ([xshift=12mm,yshift=-12mm]current page.north west) rectangle ([xshift=-12mm,yshift=12mm]current page.south east);
+    \draw[gecmgold,line width=0.8pt] ([xshift=15mm,yshift=-15mm]current page.north west) rectangle ([xshift=-15mm,yshift=15mm]current page.south east);
+    \node[rotate=45,scale=5,text=gecmnavy!8,font=\bfseries] at (current page.center) {GECM};
+  \end{tikzpicture}%
+}
+
+\pagestyle{empty}
+\begin{document}
+
+\noindent
+\begin{minipage}[c]{0.15\textwidth}
+  \IfFileExists{logo.png}{\includegraphics[width=21mm,keepaspectratio]{logo.png}}{\fbox{\parbox[c][18mm]{18mm}{\centering LOGO}}}
+\end{minipage}%
+\begin{minipage}[c]{0.70\textwidth}
+  \centering
+  {\small\bfseries\color{gecmgold} GOVERNMENT OF KARNATAKA}\\[1pt]
+  {\small\bfseries\color{gecmgold} DEPARTMENT OF TECHNICAL EDUCATION,}\\[2pt]
+  {\Large\bfseries\color{gecmnavy} GOVERNMENT ENGINEERING COLLEGE}\\[2pt]
+  {\small Mosalehosahalli, Hassan, Karnataka-573212}\\[1pt]
+  {\footnotesize\itshape (Affiliated to Visvesvaraya Technological University, Belagavi)}
+\end{minipage}%
+\begin{minipage}[c]{0.15\textwidth}
+  \raggedleft
+  \IfFileExists{vtu_logo.jpg}{\includegraphics[width=21mm,keepaspectratio]{vtu_logo.jpg}}{}
+\end{minipage}
+
+\vspace{4mm}
+{\color{gecmnavy}\hrule height 1.2pt}
+\vspace{4mm}
+
+\noindent
+\textbf{Ref. No.:} \RefNo \hfill \textbf{Date:} \IssueDate \\
+\textbf{Application ID:} \ApplicationID
+
+\vspace{8mm}
+\begin{center}
+  {\large\bfseries\color{gecmnavy}
+    \ifthenelse{\equal{\DocType}{bonafide}}{\underline{BONAFIDE CERTIFICATE}}{}%
+    \ifthenelse{\equal{\DocType}{study}}{\underline{STUDY CERTIFICATE}}{}%
+    \ifthenelse{\equal{\DocType}{transfer}}{\underline{TRANSFER CERTIFICATE}}{}%
+    \ifthenelse{\equal{\DocType}{marks}}{\underline{STATEMENT OF MARKS / GRADE CARD}}{}%
+  }
+\end{center}
+\vspace{6mm}
+
+\ifthenelse{\equal{\DocType}{bonafide}}{%
+  This is to certify that \textbf{\StudentName}, \ParentRel\ \textbf{\ParentName}, bearing USN \textbf{\USN}, is a bonafide student of this institution, studying in the \textbf{\Semester} semester of B.E. in \textbf{\Branch} during the academic year \textbf{\AcademicYear}.\\[4mm]
+  This certificate is issued on the request of the student for the purpose of \textbf{\Purpose}.
+}{}
+
+\ifthenelse{\equal{\DocType}{study}}{%
+  This is to certify that \textbf{\StudentName}, \ParentRel\ \textbf{\ParentName}, bearing USN \textbf{\USN}, is a regular student of this institution studying \textbf{\Branch} (Semester \textbf{\Semester}) during the academic year \textbf{\AcademicYear} (Admission in the year \textbf{\StudyFrom}).\\[4mm]
+  His/Her conduct and academic progress during the period of study have been satisfactory.\\
+  Purpose stated: \textbf{\Purpose}.
+}{}
+
+\ifthenelse{\equal{\DocType}{transfer}}{%
+  \begin{tabularx}{\textwidth}{|l|X|}
+    \hline
+    \textbf{Student Name} & \StudentName\ (\ParentRel\ \ParentName) \\ \hline
+    \textbf{USN} & \USN \\ \hline
+    \textbf{Branch / Semester} & \Branch\ (Sem: \Semester) \\ \hline
+    \textbf{Period of Study} & \StudyFrom\ to \StudyTo\ (\AcademicYear) \\ \hline
+    \textbf{Date of Leaving} & \DateOfLeaving \\ \hline
+    \textbf{Conduct \& Character} & \Conduct \\ \hline
+    \textbf{Reason / Purpose} & \Purpose \\ \hline
+    \textbf{Remarks} & \Remarks \\ \hline
+  \end{tabularx}
+}{}
+
+\ifthenelse{\equal{\DocType}{marks}}{%
+  \noindent\textbf{Student:} \StudentName\ (\ParentRel\ \ParentName) \hfill \textbf{USN:} \USN \\
+  \textbf{Branch:} \Branch \hfill \textbf{Semester:} \Semester\ (\AcademicYear) \\[4mm]
+  \begin{tabularx}{\textwidth}{|l|X|c|c|c|}
+    \hline
+    \textbf{Code} & \textbf{Subject Name} & \textbf{Max} & \textbf{Obtained} & \textbf{Result} \\ \hline
+    \MarksRows
+    \hline
+  \end{tabularx}\\[4mm]
+  \textbf{Summary:} \MarksSummary
+}{}
+
+\vfill
+
+\noindent
+\hfill
+\fcolorbox{gecmnavy}{gecmnavy!3}{%
+  \begin{minipage}{0.42\textwidth}
+    \raggedleft
+    {\scriptsize\bfseries\color{gecmnavy} AUTHORIZED ELECTRONIC VERIFICATION}\\[3pt]
+    {\small\bfseries \PrincipalName}\\[1pt]
+    {\footnotesize Principal, GEC Mosalehosahalli}\\[2pt]
+    {\scriptsize Verified: \PrincipalVerifyTime}\\[1pt]
+    {\scriptsize\color{gecmteal}\texttt{Seal: \SignatureRef}}
+  \end{minipage}%
+}
+
+\vspace{4mm}
+\noindent
+\begin{minipage}[c]{0.22\textwidth}
+  \qrcode[height=24mm]{\VerifyURL}
+\end{minipage}%
+\begin{minipage}[c]{0.78\textwidth}
+  {\small\bfseries\color{gecmnavy} Verify this certificate}\\[2pt]
+  {\footnotesize Scan the QR code or visit the portal and enter the Verification ID.}\\[2pt]
+  {\footnotesize\textbf{Verification ID:} \texttt{\VerifyID}}\\[2pt]
+  {\scriptsize\textbf{SHA-256:} \texttt{\seqsplit{\SHAHash}}}
+\end{minipage}
+
+\vspace{5mm}
+\begin{center}
+  {\scriptsize\itshape This is a computer-generated certificate, digitally approved through the GECM Centralized Students Records \& Document Issuance Portal. No physical signature is required.}
+\end{center}
+
+\end{document}

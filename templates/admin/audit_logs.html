@@ -1,0 +1,63 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}System Audit Trail - Admin{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+<li class="breadcrumb-item active">Audit Trail</li>
+{% endblock %}
+{% block dashboard_content %}
+<div class="card border shadow-sm mb-3">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Search Action, Details, Username, or App ID</label>
+        <input type="text" name="search" class="form-control form-control-sm" value="{{ search }}" placeholder="Search audit logs...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Actor Role</label>
+        <select name="role" class="form-select form-select-sm">
+          <option value="">All Roles</option>
+          {% for r in ['student', 'hod', 'principal', 'admin', 'public'] %}
+            <option value="{{ r }}" {% if role == r %}selected{% endif %}>{{ r|upper }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      </div>
+      <div class="col-md-2 d-grid">
+        <a href="{{ url_for('admin.export_audit_logs', search=search, role=role) }}" class="btn btn-outline-success btn-sm fw-semibold">
+          <i class="fa-solid fa-file-csv me-1"></i>Export CSV
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border shadow-sm">
+  <div class="card-header bg-white fw-bold text-primary small">
+    <i class="fa-solid fa-shield-cat me-2"></i>Immutable System Audit Log (Latest 200 Events)
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>Timestamp</th><th>Actor</th><th>Role</th><th>Action</th><th>App ID</th><th>IP Address</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        {% for l in logs %}
+          <tr>
+            <td class="text-nowrap">{{ l.created_at }}</td>
+            <td>{{ l.actor_name or l.actor_username or 'Public/Guest' }}</td>
+            <td><span class="badge bg-secondary text-uppercase">{{ l.actor_role }}</span></td>
+            <td><code>{{ l.action_type }}</code></td>
+            <td><code>{{ l.application_uid or '-' }}</code></td>
+            <td><code>{{ l.ip_address or '-' }}</code></td>
+            <td>{{ l.details or '-' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No audit events recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "dashboard_base.html" %}
+{% block sidebar_links %}
+<a class="nav-link {% if request.endpoint == 'hod.dashboard' %}active{% endif %}" href="{{ url_for('hod.dashboard') }}">
+  <i class="fa-solid fa-gauge"></i> HOD Dashboard
+</a>
+<a class="nav-link {% if request.endpoint in ('hod.applications', 'hod.application_detail') %}active{% endif %}" href="{{ url_for('hod.applications') }}">
+  <i class="fa-solid fa-folder-open"></i> Dept. Applications
+</a>
+{% endblock %}

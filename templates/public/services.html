@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Services - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="card border shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 text-primary fw-bold mb-3">Institutional Portal Services</h2>
+    <div class="row g-3">
+      {% for dt in doc_types %}
+        <div class="col-md-6">
+          <div class="p-3 border rounded h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h3 class="h6 fw-bold mb-0">{{ dt.name }}</h3>
+              <span class="badge bg-primary">{{ dt.processing_days }} Working Days</span>
+            </div>
+            <p class="small text-muted mb-2">{{ dt.description }}</p>
+            <a href="{{ url_for('auth.student_login') }}" class="btn btn-sm btn-outline-primary">Apply via Student Portal</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

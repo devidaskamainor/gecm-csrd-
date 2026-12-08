@@ -1,0 +1,48 @@
+{% if stages %}
+<div class="card border shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 fw-bold text-primary">
+      <i class="fa-solid fa-diagram-project me-2"></i>Application Progress Tracker
+    </h6>
+    <span class="small text-muted">Real-time 5-Stage Workflow</span>
+  </div>
+  <div class="card-body">
+    <div class="tracker-steps">
+      {% for st in stages %}
+        <div class="tracker-step {{ st.state }}">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="tracker-badge">
+              {% if st.state == 'completed' %}
+                <i class="fa-solid fa-check"></i>
+              {% elif st.state == 'rejected' %}
+                <i class="fa-solid fa-xmark"></i>
+              {% elif st.state == 'returned' %}
+                <i class="fa-solid fa-rotate-left"></i>
+              {% elif st.state == 'current' %}
+                <i class="fa-solid fa-spinner"></i>
+              {% else %}
+                {{ loop.index }}
+              {% endif %}
+            </span>
+            <span class="badge bg-light text-dark border text-uppercase" style="font-size:0.65rem;">{{ st.state }}</span>
+          </div>
+          <div class="fw-bold small mb-1">{{ st.label }}</div>
+          <div class="text-muted" style="font-size:0.75rem;">
+            <i class="fa-solid fa-user-check me-1"></i>{{ st.authority }}
+          </div>
+          {% if st.timestamp %}
+            <div class="text-muted mt-1" style="font-size:0.72rem;">
+              <i class="fa-regular fa-clock me-1"></i>{{ st.timestamp }}
+            </div>
+          {% endif %}
+          {% if st.remarks %}
+            <div class="mt-1 p-1 rounded bg-white border small" style="font-size:0.74rem;">
+              {{ st.remarks }}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}

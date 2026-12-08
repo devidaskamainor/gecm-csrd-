@@ -1,0 +1,153 @@
+{% extends "hod/hod_base.html" %}
+{% block title %}HOD Dashboard - {{ college_code }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">HOD Dashboard ({{ hod.dept_code }})</li>
+{% endblock %}
+{% block dashboard_content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Dept Students</div>
+      <div class="kpi-value">{{ total_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card teal">
+      <div class="kpi-label">Total Apps</div>
+      <div class="kpi-value">{{ counts.total or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card info">
+      <div class="kpi-label">New Apps</div>
+      <div class="kpi-value text-info">{{ counts.new_apps or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card warning">
+      <div class="kpi-label">Pending Review</div>
+      <div class="kpi-value text-warning">{{ counts.pending_reviews or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card success">
+      <div class="kpi-label">Recommended</div>
+      <div class="kpi-value text-success">{{ counts.recommended or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card danger">
+      <div class="kpi-label">Rejected</div>
+      <div class="kpi-value text-danger">{{ counts.rejected or 0 }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card border shadow-sm mb-3">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Search USN / Student / App ID</label>
+        <input type="text" name="search" class="form-control form-control-sm" value="{{ search }}" placeholder="Search...">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Document Type</label>
+        <select name="doc_type_id" class="form-select form-select-sm">
+          <option value="">All Documents</option>
+          {% for dt in doc_types %}
+            <option value="{{ dt.id }}" {% if doc_type_id == dt.id %}selected{% endif %}>{{ dt.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          {% for st in ['submitted','hod_approved','hod_rejected','returned_for_clarification','principal_approved','principal_rejected','issued'] %}
+            <option value="{{ st }}" {% if status == st %}selected{% endif %}>{{ st.replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Sort Order</label>
+        <select name="sort" class="form-select form-select-sm">
+          <option value="newest" {% if sort != 'oldest' %}selected{% endif %}>Newest First</option>
+          <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest Pending First</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('hod.bulk_approve') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="card border shadow-sm">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <h2 class="h6 mb-0 fw-bold text-primary">Department Approval Queue ({{ hod.dept_name }})</h2>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-success fw-semibold">
+          <i class="fa-solid fa-check-double me-1"></i>Bulk Approve Selected
+        </button>
+        <a href="{{ url_for('hod.applications') }}" class="btn btn-sm btn-outline-primary">Full Queue</a>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 small">
+        <thead class="table-light">
+          <tr>
+            <th style="width:36px;"><input type="checkbox" id="selectAllBulk" title="Select all eligible"></th>
+            <th>App ID</th><th>USN</th><th>Student</th><th>Sem</th><th>Document</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in recent_apps %}
+            {% set label, color = a.status|status_badge %}
+            {% set can_bulk = a.status == 'submitted' and a.doc_code in ('BONAFIDE', 'STUDY') %}
+            <tr>
+              <td>
+                {% if can_bulk %}
+                  <input type="checkbox" name="app_ids" value="{{ a.id }}" class="bulk-app-checkbox form-check-input">
+                {% endif %}
+              </td>
+              <td><code>{{ a.application_uid }}</code></td>
+              <td><code>{{ a.usn }}</code></td>
+              <td>{{ a.student_name }}</td>
+              <td>{{ a.semester }}</td>
+              <td>{{ a.doc_name }}</td>
+              <td>
+                <span class="badge bg-{{ color }}">{{ label }}</span>
+                {% set sla = a.submitted_at|sla_badge(a.status) %}
+                {% if sla %}<br><span class="badge bg-{{ sla[1] }} mt-1" style="font-size:0.68rem;">{{ sla[0] }}</span>{% endif %}
+              </td>
+              <td class="text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-secondary"
+                        data-bs-toggle="modal" data-bs-target="#previewDraftModal"
+                        data-preview-url="{{ url_for('hod.preview_draft', app_id=a.id) }}"
+                        data-app-uid="{{ a.application_uid }}" title="Preview Draft PDF">
+                  <i class="fa-solid fa-file-pdf"></i>
+                </button>
+                <a href="{{ url_for('hod.application_detail', app_id=a.id) }}" class="btn btn-sm btn-primary">Verify</a>
+                {% if a.status == 'submitted' %}
+                  <button type="button" class="btn btn-sm btn-outline-danger"
+                          data-bs-toggle="modal" data-bs-target="#rejectReasonModal"
+                          data-reject-url="{{ url_for('hod.application_detail', app_id=a.id) }}"
+                          data-app-uid="{{ a.application_uid }}">
+                    Reject
+                  </button>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No applications for your department yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</form>
+
+{% include "partials/approval_modals.html" %}
+{% endblock %}

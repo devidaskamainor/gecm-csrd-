@@ -1,0 +1,93 @@
+<!-- GECM Smart Assistant Floating Widget -->
+<div id="gecmAssistantRoot" class="gecm-assistant-root" data-role="{{ (session.get('role') or 'public')|lower }}">
+  <button
+    type="button"
+    id="gecmAssistantFab"
+    class="gecm-assistant-fab"
+    aria-label="Open GECM Smart Assistant"
+    aria-expanded="false"
+    aria-controls="gecmAssistantWindow"
+    title="GECM Smart Assistant"
+  >
+    <span class="gecm-assistant-fab-icon">
+      <i class="fas fa-robot"></i>
+    </span>
+    <span class="gecm-assistant-fab-label d-none d-md-inline">Smart Assistant</span>
+  </button>
+
+  <section
+    id="gecmAssistantWindow"
+    class="gecm-assistant-window"
+    role="dialog"
+    aria-label="GECM Smart Assistant Chat"
+    aria-hidden="true"
+  >
+    <header class="gecm-assistant-header">
+      <div class="gecm-assistant-header-info">
+        <div class="gecm-assistant-avatar">
+          <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h6 class="mb-0 fw-bold">GECM Smart Assistant</h6>
+          <small class="gecm-assistant-status">
+            <span class="gecm-status-dot"></span>
+            <span id="gecmAssistantRoleBadge">
+              {% if session.get('role') == 'student' %}Student Helper
+              {% elif session.get('role') == 'hod' %}HOD Workflow Helper
+              {% elif session.get('role') == 'principal' %}Principal Helper
+              {% elif session.get('role') == 'admin' %}Admin Records Helper
+              {% else %}Portal Help &amp; FAQ{% endif %}
+            </span>
+          </small>
+        </div>
+      </div>
+      <div class="gecm-assistant-header-actions">
+        <button type="button" id="gecmAssistantClearBtn" class="gecm-icon-btn" title="Clear chat" aria-label="Clear chat">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+        <button type="button" id="gecmAssistantMinBtn" class="gecm-icon-btn" title="Minimize" aria-label="Minimize chat">
+          <i class="fas fa-minus"></i>
+        </button>
+        <button type="button" id="gecmAssistantCloseBtn" class="gecm-icon-btn" title="Close" aria-label="Close chat">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </header>
+
+    <div id="gecmAssistantMessages" class="gecm-assistant-messages" aria-live="polite">
+      <div class="gecm-msg gecm-msg-ai" id="gecmAssistantWelcome">
+        <div class="gecm-msg-bubble">
+          <p class="mb-1">
+            Hello{% if session.get('full_name') %}, <strong>{{ session.get('full_name') }}</strong>{% endif %}! I am the <strong>GECM Smart Assistant</strong>.
+          </p>
+          <p class="mb-0 small opacity-75">
+            Ask me about Bonafide, Study, Transfer, or Marks Card applications, tracking, QR verification, or your current portal status (English or Kannada).
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="gecmAssistantTyping" class="gecm-assistant-typing d-none" aria-label="Assistant is typing">
+      <div class="gecm-typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <small>Thinking...</small>
+    </div>
+
+    <div id="gecmAssistantSuggestions" class="gecm-assistant-suggestions" aria-label="Suggested questions"></div>
+
+    <form id="gecmAssistantForm" class="gecm-assistant-input-bar" autocomplete="off" data-no-loading="true">
+      <input
+        type="text"
+        id="gecmAssistantInput"
+        class="form-control form-control-sm gecm-assistant-input"
+        placeholder="Ask a question (e.g., How to apply for Bonafide?)..."
+        maxlength="1000"
+        aria-label="Message GECM Smart Assistant"
+      />
+      <button type="submit" id="gecmAssistantSendBtn" class="btn btn-sm gecm-assistant-send-btn" aria-label="Send message" data-no-loading="true">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </form>
+  </section>
+</div>

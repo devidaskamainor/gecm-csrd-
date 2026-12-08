@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+uploads/
+generated_documents/
+backups/
+logs/
+docs/ssp_homepage.png
+docs/portal_*.png

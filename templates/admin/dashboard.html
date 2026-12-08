@@ -1,0 +1,133 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Admin Dashboard & Analytics - {{ college_code }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Admin Dashboard &amp; Analytics</li>
+{% endblock %}
+{% block dashboard_content %}
+<!-- 8 KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card"><div class="kpi-label">Total Students</div><div class="kpi-value">{{ stats.total_students }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card teal"><div class="kpi-label">Departments</div><div class="kpi-value">{{ stats.total_departments }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card"><div class="kpi-label">Total Applications</div><div class="kpi-value">{{ stats.total_applications }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card warning"><div class="kpi-label">Pending (HOD/Clarif.)</div><div class="kpi-value text-warning">{{ stats.pending_applications }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card info"><div class="kpi-label">HOD Approved</div><div class="kpi-value text-info">{{ stats.hod_approved }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card success"><div class="kpi-label">Principal Approved</div><div class="kpi-value text-success">{{ stats.principal_approved }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card danger"><div class="kpi-label">Rejected</div><div class="kpi-value text-danger">{{ stats.rejected }}</div></div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card success"><div class="kpi-label">Issued Documents</div><div class="kpi-value text-success">{{ stats.issued_documents }}</div></div>
+  </div>
+</div>
+
+<!-- Institutional Analytics (API-Powered) -->
+{% include "partials/analytics_section.html" %}
+
+<!-- Analytics Charts -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card border shadow-sm h-100">
+      <div class="card-header bg-white fw-bold text-primary">Department-wise Student Count</div>
+      <div class="card-body"><canvas id="deptChart" height="190"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border shadow-sm h-100">
+      <div class="card-header bg-white fw-bold text-primary">Document-Type Requests</div>
+      <div class="card-body"><canvas id="docTypeChart" height="190"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border shadow-sm h-100">
+      <div class="card-header bg-white fw-bold text-primary">Semester-wise Student Distribution</div>
+      <div class="card-body"><canvas id="semChart" height="190"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border shadow-sm h-100">
+      <div class="card-header bg-white fw-bold text-primary">Monthly Application Trends</div>
+      <div class="card-body"><canvas id="trendChart" height="190"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Principal-Approved Queue -->
+<div class="card border shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h2 class="h6 mb-0 fw-bold text-primary">Principal-Approved Requests Ready for Issuance</h2>
+    <a href="{{ url_for('admin.documents') }}" class="btn btn-sm btn-primary">Manage All Documents</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light"><tr><th>App ID</th><th>USN</th><th>Student</th><th>Dept</th><th>Document</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for a in ready_to_issue %}
+          <tr>
+            <td><code>{{ a.application_uid }}</code></td>
+            <td><code>{{ a.usn }}</code></td>
+            <td>{{ a.student_name }}</td>
+            <td><span class="badge bg-secondary">{{ a.dept_code }}</span></td>
+            <td>{{ a.doc_name }}</td>
+            <td><a href="{{ url_for('admin.process_document', app_id=a.id) }}" class="btn btn-sm btn-success">Generate &amp; Issue</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No Principal-approved applications waiting for issuance.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const deptLabels = {{ dept_students|map(attribute='code')|list|tojson }};
+  const deptCounts = {{ dept_students|map(attribute='student_count')|list|tojson }};
+  const docLabels = {{ doc_type_requests|map(attribute='name')|list|tojson }};
+  const docCounts = {{ doc_type_requests|map(attribute='req_count')|list|tojson }};
+  const semLabels = {{ sem_students|map(attribute='semester')|list|tojson }}.map(s => 'Sem ' + s);
+  const semCounts = {{ sem_students|map(attribute='student_count')|list|tojson }};
+  const trendLabels = {{ monthly_trends|map(attribute='month_label')|list|tojson }};
+  const trendCounts = {{ monthly_trends|map(attribute='total')|list|tojson }};
+
+  new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: { labels: deptLabels, datasets: [{ label: 'Students', data: deptCounts, backgroundColor: '#142f7b' }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('docTypeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: docLabels,
+      datasets: [{ data: docCounts, backgroundColor: ['#142f7b', '#0f5757', '#c59b27', '#0d6efd'] }]
+    },
+    options: { responsive: true }
+  });
+  new Chart(document.getElementById('semChart'), {
+    type: 'bar',
+    data: { labels: semLabels, datasets: [{ label: 'Students', data: semCounts, backgroundColor: '#0f5757' }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels: trendLabels.length ? trendLabels : ['Current'],
+      datasets: [{ label: 'Applications', data: trendCounts.length ? trendCounts : [0], borderColor: '#0d6efd', tension: 0.3, fill: true, backgroundColor: 'rgba(13,110,253,0.1)' }]
+    },
+    options: { responsive: true }
+  });
+</script>
+{% endblock %}

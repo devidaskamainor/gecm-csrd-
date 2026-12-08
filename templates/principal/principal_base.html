@@ -1,0 +1,9 @@
+{% extends "dashboard_base.html" %}
+{% block sidebar_links %}
+<a class="nav-link {% if request.endpoint == 'principal.dashboard' %}active{% endif %}" href="{{ url_for('principal.dashboard') }}">
+  <i class="fa-solid fa-gauge"></i> Principal Dashboard
+</a>
+<a class="nav-link {% if request.endpoint in ('principal.applications', 'principal.application_detail') %}active{% endif %}" href="{{ url_for('principal.applications') }}">
+  <i class="fa-solid fa-stamp"></i> Final Approvals
+</a>
+{% endblock %}

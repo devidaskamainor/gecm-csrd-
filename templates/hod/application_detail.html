@@ -1,0 +1,80 @@
+{% extends "hod/hod_base.html" %}
+{% block title %}Verify {{ app.application_uid }} - HOD{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('hod.dashboard') }}">HOD</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('hod.applications') }}">Applications</a></li>
+<li class="breadcrumb-item active">{{ app.application_uid }}</li>
+{% endblock %}
+{% block dashboard_content %}
+{% set label, color = app.status|status_badge %}
+<div class="card border shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <span class="fw-bold text-primary">Application <code>{{ app.application_uid }}</code> &mdash; {{ app.doc_name }}</span>
+    <span class="badge bg-{{ color }}">{{ label }}</span>
+  </div>
+  <div class="card-body small">
+    <div class="row g-3">
+      <div class="col-md-4"><strong>Student Name:</strong> {{ app.student_name }}</div>
+      <div class="col-md-4"><strong>USN:</strong> <code>{{ app.usn }}</code></div>
+      <div class="col-md-4"><strong>Semester / Year:</strong> Sem {{ app.semester }} ({{ app.academic_year }})</div>
+      <div class="col-md-4"><strong>Email:</strong> {{ app.student_email }}</div>
+      <div class="col-md-4"><strong>Mobile:</strong> {{ app.student_mobile }}</div>
+      <div class="col-md-4"><strong>Submitted:</strong> {{ app.submitted_at }}</div>
+      <div class="col-12"><strong>Purpose:</strong> {{ app.purpose }}</div>
+      {% if app.supporting_doc_path %}
+        <div class="col-12">
+          <strong>Supporting Document:</strong>
+          <a href="{{ url_for('hod.view_supporting', app_id=app.id) }}" target="_blank" class="btn btn-sm btn-outline-info ms-2">
+            <i class="fa-solid fa-paperclip me-1"></i>View Attachment
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% include "partials/tracker.html" %}
+
+{% if app.status == 'submitted' or (app.status == 'returned_for_clarification' and (not app.returned_to_stage or app.returned_to_stage == 'hod_review')) %}
+<div class="card border-primary shadow-sm mb-4">
+  <div class="card-header bg-primary text-white fw-bold">HOD First-Level Verification Decision</div>
+  <div class="card-body">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Verification Remarks (Required if Rejecting)</label>
+        <textarea name="remarks" class="form-control" rows="2" placeholder="Enter verification notes or rejection reason..."></textarea>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" name="decision" value="approved" class="btn btn-success fw-semibold">
+          <i class="fa-solid fa-check me-1"></i>Recommend Approval (Forward to Principal)
+        </button>
+        <button type="submit" name="decision" value="rejected" class="btn btn-danger fw-semibold">
+          <i class="fa-solid fa-xmark me-1"></i>Reject Application
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="card border shadow-sm">
+  <div class="card-header bg-white fw-bold text-primary">HOD Approval History &amp; Audit Trail</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 small">
+      <thead class="table-light"><tr><th>Time</th><th>Stage</th><th>Status</th><th>Actor</th><th>Remarks</th></tr></thead>
+      <tbody>
+        {% for h in history %}
+          <tr>
+            <td>{{ h.created_at }}</td>
+            <td>{{ h.stage }}</td>
+            <td><code>{{ h.status }}</code></td>
+            <td>{{ h.actor_name }} ({{ h.action_by_role|upper }})</td>
+            <td>{{ h.remarks or '-' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

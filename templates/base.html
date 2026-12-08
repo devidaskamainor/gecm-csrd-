@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ college_code }} - Centralized Student Records & Document Portal{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/portal.css') }}" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+</head>
+<body data-authenticated="{{ 'true' if session.get('user_id') else 'false' }}">
+  <a href="#maincontent" class="skip-link">Skip to main content</a>
+
+  <!-- Top Utility Bar (SSP-Inspired) -->
+  <div class="utility-bar">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="#maincontent"><i class="fa-solid fa-arrow-down-short-wide me-1"></i>Skip to Content</a>
+        <span class="text-white-50">|</span>
+        <a href="{{ url_for('public.verify_certificate') }}"><i class="fa-solid fa-qrcode me-1"></i>Verify Certificate</a>
+        <span class="text-white-50">|</span>
+        <a href="{{ url_for('public.help_support') }}"><i class="fa-solid fa-circle-question me-1"></i>Help</a>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="d-none d-md-inline text-white-50">Accessibility:</span>
+        <button type="button" id="fontDecBtn" title="Decrease font size">A-</button>
+        <button type="button" id="fontIncBtn" title="Increase font size">A+</button>
+        <button type="button" id="contrastToggleBtn" title="Toggle Dark Mode"><i class="fa-solid fa-moon"></i> Dark Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Institutional Header -->
+  <header class="inst-header">
+    <div class="container">
+      <div class="row align-items-center g-2">
+        <div class="col-md-3 d-none d-md-flex align-items-center gap-2">
+          <img src="{{ url_for('static', filename='images/karnataka_logo.jpg') }}" alt="Government of Karnataka Emblem" class="rounded-circle border" style="width:66px;height:66px;object-fit:contain;background:#fff;">
+          <div>
+            <div class="small fw-semibold text-uppercase text-muted">Govt. of Karnataka</div>
+            <div class="small text-dark">Dept. of Technical Education</div>
+            <div class="gold-underline"></div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 text-center">
+          <a href="{{ url_for('public.home') }}" class="text-decoration-none d-inline-flex align-items-center gap-3">
+            <img src="{{ url_for('static', filename='images/karnataka_logo.jpg') }}" alt="Govt of Karnataka" class="d-md-none rounded-circle border" style="width:46px;height:46px;object-fit:contain;background:#fff;">
+            <div class="text-center text-md-center">
+              <h1 class="inst-title">{{ college_name }}</h1>
+              <p class="inst-subtitle">Affiliated to VTU, Belagavi | Approved by AICTE | Est. 2019</p>
+              <p class="inst-subtitle fw-semibold text-primary">Centralized Students Records &amp; Document Issuance System</p>
+            </div>
+            <img src="{{ url_for('static', filename='images/vtu_logo.jpg') }}" alt="VTU Logo" class="d-md-none rounded-circle border" style="width:46px;height:46px;object-fit:contain;background:#fff;">
+          </a>
+        </div>
+        <div class="col-md-3 d-none d-md-flex align-items-center justify-content-end gap-2 text-end">
+          <div>
+            <div class="small fw-semibold text-uppercase text-muted">VTU Affiliated</div>
+            <div class="small text-dark">QR-Secured Official Certificates</div>
+            <div class="gold-underline"></div>
+          </div>
+          <img src="{{ url_for('static', filename='images/vtu_logo.jpg') }}" alt="VTU Belagavi Logo" class="rounded-circle border" style="width:66px;height:66px;object-fit:contain;background:#fff;">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary Navigation Bar -->
+  <nav class="navbar navbar-expand-lg main-navbar" aria-label="Main navigation">
+    <div class="container">
+      <button class="navbar-toggler text-white border-light" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbarContent">
+        <i class="fa-solid fa-bars"></i> Menu
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavbarContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.home' %}active{% endif %}" href="{{ url_for('public.home') }}">
+              <i class="fa-solid fa-house me-1"></i>Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.about' %}active{% endif %}" href="{{ url_for('public.about') }}">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.services' %}active{% endif %}" href="{{ url_for('public.services') }}">Services</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.available_documents' %}active{% endif %}" href="{{ url_for('public.available_documents') }}">Documents</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.how_it_works' %}active{% endif %}" href="{{ url_for('public.how_it_works') }}">How It Works</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              <i class="fa-solid fa-right-to-bracket me-1"></i>Portal Logins
+            </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{{ url_for('auth.student_login') }}"><i class="fa-solid fa-user-graduate me-2 text-primary"></i>Student Login</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.register_student') }}"><i class="fa-solid fa-user-plus me-2 text-success"></i>New Student Registration</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.hod_login') }}"><i class="fa-solid fa-user-tie me-2 text-info"></i>HOD Login</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.principal_login') }}"><i class="fa-solid fa-building-columns me-2 text-warning"></i>Principal Login</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.admin_login') }}"><i class="fa-solid fa-user-shield me-2 text-danger"></i>Admin Staff Login</a></li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.verify_certificate' %}active{% endif %}" href="{{ url_for('public.verify_certificate') }}">
+              <i class="fa-solid fa-shield-check me-1"></i>Verify
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'public.contact' %}active{% endif %}" href="{{ url_for('public.contact') }}">Contact Us</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          {% if session.get('user_id') %}
+            <!-- Notification Dropdown -->
+            <div class="dropdown">
+              <button class="btn btn-outline-light btn-sm position-relative" type="button" data-bs-toggle="dropdown" aria-label="Notifications">
+                <i class="fa-solid fa-bell"></i>
+                {% if unread_notifications_count > 0 %}
+                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    {{ unread_notifications_count }}
+                  </span>
+                {% endif %}
+              </button>
+              <div class="dropdown-menu dropdown-menu-end p-2" style="width: 320px; max-height: 360px; overflow-y: auto;">
+                <div class="d-flex justify-content-between align-items-center px-2 pb-2 border-bottom">
+                  <span class="fw-semibold small">Notifications</span>
+                  <form method="POST" action="{{ url_for('public.read_all_notifications') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Mark all read</button>
+                  </form>
+                </div>
+                {% if nav_notifications %}
+                  {% for n in nav_notifications %}
+                    <div class="p-2 border-bottom small {% if not n.is_read %}bg-light{% endif %}">
+                      <div class="d-flex align-items-start gap-2">
+                        {% if not n.is_read %}
+                          <span class="notif-unread-dot mt-1" title="Unread"></span>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                          <div class="text-primary fw-semibold">{{ n.title }}</div>
+                          <div class="text-muted">{{ n.message }}</div>
+                          <div class="text-muted" style="font-size: 0.72rem;"><i class="fa-regular fa-clock me-1"></i>{{ n.created_at }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="p-3 text-center text-muted small">No notifications yet.</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Profile Menu -->
+            <div class="dropdown">
+              <button class="btn btn-light btn-sm dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown">
+                <i class="fa-solid fa-circle-user me-1 text-primary"></i>{{ session.get('full_name', session.get('username')) }}
+                <span class="badge bg-secondary ms-1 text-uppercase">{{ session.get('role') }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{{ url_for('auth.redirect_by_role') }}"><i class="fa-solid fa-gauge me-2"></i>My Dashboard</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('auth.account_settings') }}"><i class="fa-solid fa-user-gear me-2"></i>Account Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Secure Logout</button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{{ url_for('auth.login_selector') }}" class="btn btn-warning btn-sm fw-semibold">
+              <i class="fa-solid fa-lock me-1"></i>Portal Login
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="maincontent" class="container my-4 flex-grow-1">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="portal-footer pt-4 pb-3">
+    <div class="container">
+      <div class="row g-3 pb-3 border-bottom border-secondary">
+        <div class="col-md-4">
+          <h6 class="text-white fw-bold">{{ college_name }}</h6>
+          <p class="small mb-1">{{ college_address }}</p>
+          <p class="small mb-1">Phone: {{ college_phone }} | Email: {{ college_email }}</p>
+          <p class="small mb-0 text-white-50">Hours: {{ college_hours }}</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="text-white fw-bold">Quick Links</h6>
+          <div class="row small">
+            <div class="col-6">
+              <ul class="list-unstyled mb-0">
+                <li><a href="{{ url_for('public.about') }}">About System</a></li>
+                <li><a href="{{ url_for('public.services') }}">Services</a></li>
+                <li><a href="{{ url_for('public.available_documents') }}">Available Documents</a></li>
+                <li><a href="{{ url_for('public.how_it_works') }}">How It Works</a></li>
+              </ul>
+            </div>
+            <div class="col-6">
+              <ul class="list-unstyled mb-0">
+                <li><a href="{{ url_for('public.verify_certificate') }}">Verify Certificate</a></li>
+                <li><a href="{{ url_for('public.help_support') }}">Help & Support</a></li>
+                <li><a href="{{ url_for('public.privacy_policy') }}">Privacy Policy</a></li>
+                <li><a href="{{ url_for('public.terms_conditions') }}">Terms &amp; Conditions</a></li>
+                <li><a href="{{ url_for('public.security_transparency') }}">Security</a></li>
+                <li><a href="{{ url_for('public.contact') }}">Contact Us</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <h6 class="text-white fw-bold">Portal Governance</h6>
+          <p class="small mb-1">Owned & Maintained by: <strong>Academic Records Cell, {{ college_code }}</strong></p>
+          <p class="small mb-0">Security: Role-Based Access Control, CSRF Protection & QR Verification</p>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 small text-white-50">
+        <span>&copy; 2026 {{ college_name }}. All rights reserved.</span>
+        <span>Inspired by institutional e-Governance portal standards</span>
+      </div>
+    </div>
+  </footer>
+
+  {% if session.get('user_id') %}
+  <!-- 15-Minute Idle Session Timeout Warning Modal -->
+  <div class="modal fade" id="idleTimeoutModal" tabindex="-1" data-bs-backdrop="static" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-warning">
+        <div class="modal-header bg-warning text-dark">
+          <h5 class="modal-title"><i class="fa-solid fa-clock me-2"></i>Session Expiring Soon</h5>
+        </div>
+        <div class="modal-body small">
+          You have been idle for 14 minutes. For your security, your session will automatically log out in
+          <strong><span id="idleCountdown">60</span> seconds</strong>.
+        </div>
+        <div class="modal-footer">
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-secondary btn-sm">Log Out Now</a>
+          <button type="button" id="stayLoggedInBtn" class="btn btn-primary btn-sm fw-semibold">Stay Logged In</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% include "partials/onboarding.html" %}
+  {% include "partials/assistant_widget.html" %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/portal.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

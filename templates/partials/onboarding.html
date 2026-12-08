@@ -1,0 +1,118 @@
+{% if session.get('user_id') and not session.get('onboarding_completed') %}
+<div class="modal fade" id="onboardingModal" tabindex="-1" aria-labelledby="onboardingLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="onboardingLabel">
+          <i class="fa-solid fa-compass me-2"></i>Welcome to {{ college_code }} Portal
+        </h5>
+        <form method="POST" action="{{ url_for('auth.complete_onboarding') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-close btn-close-white" aria-label="Skip"></button>
+        </form>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex justify-content-between align-items-center mb-3 small text-muted">
+          <span>Role: <strong class="text-uppercase">{{ session.get('role') }}</strong></span>
+          <span id="obStepIndicator" class="badge bg-light text-dark border">Step 1</span>
+        </div>
+
+        {% if session.get('role') == 'student' %}
+          <div class="ob-step" data-step="1">
+            <h6 class="fw-bold text-primary">1. Welcome &amp; Email Verification</h6>
+            <p class="small mb-2">Welcome, {{ session.get('full_name') }}! Ensure your email is verified in <a href="{{ url_for('auth.account_settings') }}">Account Settings</a>.</p>
+          </div>
+          <div class="ob-step d-none" data-step="2">
+            <h6 class="fw-bold text-primary">2. Complete &amp; Review Profile</h6>
+            <p class="small mb-2">Visit <strong>My Profile</strong> to verify your USN, semester, academic year, address, and upload a profile photo.</p>
+          </div>
+          <div class="ob-step d-none" data-step="3">
+            <h6 class="fw-bold text-primary">3. Request Official Documents</h6>
+            <p class="small mb-2">Use <strong>Apply for Document</strong> to request Bonafide, Study, Transfer Certificate, or Marks Card with purpose and supporting attachments.</p>
+          </div>
+          <div class="ob-step d-none" data-step="4">
+            <h6 class="fw-bold text-primary">4. Track Progress &amp; Download PDFs</h6>
+            <p class="small mb-2">Track every stage (HOD &rarr; Principal &rarr; Admin) in <strong>My Applications</strong> and download QR-verified PDFs in <strong>My Documents</strong>.</p>
+          </div>
+        {% elif session.get('role') == 'hod' %}
+          <div class="ob-step" data-step="1">
+            <h6 class="fw-bold text-primary">1. Department Application Queue</h6>
+            <p class="small mb-2">Review document requests submitted by students in your assigned department.</p>
+          </div>
+          <div class="ob-step d-none" data-step="2">
+            <h6 class="fw-bold text-primary">2. Verify Student Details</h6>
+            <p class="small mb-2">Inspect student USN, semester, purpose, and any uploaded supporting documents.</p>
+          </div>
+          <div class="ob-step d-none" data-step="3">
+            <h6 class="fw-bold text-primary">3. Recommend or Reject</h6>
+            <p class="small mb-2">Recommend valid applications to forward to the Principal, or reject with clear remarks.</p>
+          </div>
+        {% elif session.get('role') == 'principal' %}
+          <div class="ob-step" data-step="1">
+            <h6 class="fw-bold text-primary">1. Review HOD Recommendations</h6>
+            <p class="small mb-2">View applications verified and forwarded by department HODs.</p>
+          </div>
+          <div class="ob-step d-none" data-step="2">
+            <h6 class="fw-bold text-primary">2. Final Approve or Reject</h6>
+            <p class="small mb-2">Grant Final Approval to send requests to Admin for issuance, or reject with remarks.</p>
+          </div>
+          <div class="ob-step d-none" data-step="3">
+            <h6 class="fw-bold text-primary">3. Return for Clarification</h6>
+            <p class="small mb-2">Return incomplete applications back to HOD or Student with clarification instructions.</p>
+          </div>
+        {% else %}
+          <div class="ob-step" data-step="1">
+            <h6 class="fw-bold text-primary">1. Manage Student Records &amp; Analytics</h6>
+            <p class="small mb-2">Add, edit, filter, or CSV-import student records and monitor real-time Chart.js analytics.</p>
+          </div>
+          <div class="ob-step d-none" data-step="2">
+            <h6 class="fw-bold text-primary">2. Generate &amp; Issue QR Certificates</h6>
+            <p class="small mb-2">Preview auto-generated PDFs or upload prepared PDFs for Principal-approved requests and issue them with QR codes.</p>
+          </div>
+          <div class="ob-step d-none" data-step="3">
+            <h6 class="fw-bold text-primary">3. Database Backups</h6>
+            <p class="small mb-2">Create and download timestamped SQL backups anytime from <strong>Database Backups</strong>.</p>
+          </div>
+        {% endif %}
+      </div>
+      <div class="modal-footer justify-content-between">
+        <form method="POST" action="{{ url_for('auth.complete_onboarding') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-link btn-sm text-muted text-decoration-none">Skip</button>
+        </form>
+        <div class="d-flex gap-2">
+          <button type="button" id="obBackBtn" class="btn btn-outline-secondary btn-sm" disabled>Back</button>
+          <button type="button" id="obNextBtn" class="btn btn-primary btn-sm">Next</button>
+          <form method="POST" action="{{ url_for('auth.complete_onboarding') }}" id="obFinishForm" class="d-none m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-success btn-sm fw-semibold">Finish</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const steps = document.querySelectorAll("#onboardingModal .ob-step");
+    if (!steps.length) return;
+    let current = 0;
+    const backBtn = document.getElementById("obBackBtn");
+    const nextBtn = document.getElementById("obNextBtn");
+    const finishForm = document.getElementById("obFinishForm");
+    const indicator = document.getElementById("obStepIndicator");
+
+    function render() {
+      steps.forEach((el, idx) => el.classList.toggle("d-none", idx !== current));
+      indicator.textContent = "Step " + (current + 1) + " of " + steps.length;
+      backBtn.disabled = current === 0;
+      const isLast = current === steps.length - 1;
+      nextBtn.classList.toggle("d-none", isLast);
+      finishForm.classList.toggle("d-none", !isLast);
+    }
+    backBtn.addEventListener("click", () => { if (current > 0) { current--; render(); } });
+    nextBtn.addEventListener("click", () => { if (current < steps.length - 1) { current++; render(); } });
+    render();
+  });
+</script>
+{% endif %}

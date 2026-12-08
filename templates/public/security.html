@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Security & Transparency - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="card border shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 text-primary fw-bold mb-3">
+      <i class="fa-solid fa-shield-halved me-2"></i>Portal Security &amp; Cryptographic Transparency
+    </h2>
+    <p class="small text-muted">
+      {{ college_name }} enforces defense-in-depth controls to protect student records, institutional approvals, and official certificates.
+    </p>
+    <div class="row g-3 mt-1">
+      <div class="col-md-6">
+        <div class="p-3 border rounded bg-light h-100">
+          <h3 class="h6 fw-bold text-primary"><i class="fa-solid fa-user-lock me-2"></i>Role-Based Access Control (RBAC)</h3>
+          <p class="small mb-0">Every route enforces server-side role verification and data isolation: Students only access their own records, HODs only access their assigned department, Principals review HOD-recommended requests, and Admin Staff manage issuance and backups.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-3 border rounded bg-light h-100">
+          <h3 class="h6 fw-bold text-primary"><i class="fa-solid fa-key me-2"></i>CSRF &amp; Session Protection</h3>
+          <p class="small mb-0">All state-changing POST forms validate a per-session cryptographic CSRF token. Sessions use HttpOnly cookies, track last-login timestamp and IP address, and enforce a 15-minute idle timeout warning.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-3 border rounded bg-light h-100">
+          <h3 class="h6 fw-bold text-primary"><i class="fa-solid fa-fingerprint me-2"></i>SHA-256 Document Hashing &amp; QR</h3>
+          <p class="small mb-0">Upon Principal approval and Admin issuance, the portal computes a SHA-256 fingerprint combining the student's USN, Certificate ID, Document Type, and Principal Approval Timestamp, storing it in MySQL and embedding a scannable QR code on the PDF.</p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-3 border rounded bg-light h-100">
+          <h3 class="h6 fw-bold text-primary"><i class="fa-solid fa-gauge-high me-2"></i>Rate Limiting &amp; Audit Logging</h3>
+          <p class="small mb-0">Login, registration, password reset, tracking, and <code>/verify</code> endpoints are protected by sliding-window rate limits against brute-force scraping. Security events and errors are logged with masked identifiers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Document Issuance - Admin{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+<li class="breadcrumb-item active">Document Issuance</li>
+{% endblock %}
+{% block dashboard_content %}
+<div class="card border shadow-sm">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h2 class="h6 mb-0 fw-bold text-primary">Document Issuance &amp; History</h2>
+    <div class="btn-group btn-group-sm">
+      <a href="{{ url_for('admin.documents') }}" class="btn btn-outline-primary {% if not status_filter %}active{% endif %}">Ready &amp; Issued</a>
+      <a href="{{ url_for('admin.documents', status='principal_approved') }}" class="btn btn-outline-primary {% if status_filter == 'principal_approved' %}active{% endif %}">Ready to Issue</a>
+      <a href="{{ url_for('admin.documents', status='issued') }}" class="btn btn-outline-success {% if status_filter == 'issued' %}active{% endif %}">Issued History</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>App ID</th><th>USN</th><th>Student</th><th>Dept</th><th>Document</th><th>Status</th><th>Certificate No</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for a in apps %}
+          {% set label, color = a.status|status_badge %}
+          <tr>
+            <td><code>{{ a.application_uid }}</code></td>
+            <td><code>{{ a.usn }}</code></td>
+            <td>{{ a.student_name }}</td>
+            <td><span class="badge bg-secondary">{{ a.dept_code }}</span></td>
+            <td>{{ a.doc_name }}</td>
+            <td><span class="badge bg-{{ color }}">{{ label }}</span></td>
+            <td><code>{{ a.certificate_number or '-' }}</code></td>
+            <td>
+              <a href="{{ url_for('admin.process_document', app_id=a.id) }}" class="btn btn-sm {% if a.status == 'principal_approved' %}btn-success{% else %}btn-outline-primary{% endif %}">
+                {% if a.status == 'principal_approved' %}Process &amp; Issue{% else %}View{% endif %}
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No applications found in this queue.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

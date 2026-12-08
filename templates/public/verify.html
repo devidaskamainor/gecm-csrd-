@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Certificate Verification - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="row g-4 mb-4">
+      <!-- Verification ID Lookup -->
+      <div class="col-lg-6">
+        <div class="card border shadow-sm h-100">
+          <div class="card-header bg-primary text-white">
+            <h2 class="h6 mb-0"><i class="fa-solid fa-qrcode me-2"></i>Verify by Verification ID</h2>
+          </div>
+          <div class="card-body p-4">
+            <p class="text-muted small">
+              Enter the Verification ID printed on the certificate or scan its QR code to validate its SHA-256 digital signature.
+            </p>
+            <form method="POST" action="{{ url_for('public.verify_certificate') }}" class="row g-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="col-sm-8">
+                <input type="text" name="verification_id" class="form-control" placeholder="e.g., VID-A1B2C3D4E5" value="{{ verification_id }}" required>
+              </div>
+              <div class="col-sm-4 d-grid">
+                <button type="submit" class="btn btn-primary fw-semibold">Verify Now</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drag-and-Drop PDF Tamper Verification -->
+      <div class="col-lg-6">
+        <div class="card border shadow-sm h-100">
+          <div class="card-header bg-dark text-white">
+            <h2 class="h6 mb-0"><i class="fa-solid fa-file-shield me-2 text-warning"></i>Drag &amp; Drop PDF Tamper Check</h2>
+          </div>
+          <div class="card-body p-4">
+            <div id="pdfDropZone" class="border border-2 border-dashed rounded p-3 text-center bg-light" style="cursor:pointer;">
+              <i class="fa-solid fa-cloud-arrow-up fa-2x text-primary mb-2"></i>
+              <div class="small fw-semibold">Drag &amp; drop an issued PDF certificate here, or click to browse</div>
+              <div class="text-muted" style="font-size:0.75rem;">Computes SHA-256 fingerprint and checks against GECM database</div>
+              <input type="file" id="pdfVerifyInput" accept=".pdf,application/pdf" class="d-none">
+            </div>
+            <div id="pdfVerifyResult" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if searched %}
+      {% if result and result.is_revoked %}
+        <div class="alert alert-danger border-danger shadow-sm p-4">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <i class="fa-solid fa-ban fa-2x text-danger"></i>
+            <div>
+              <h4 class="h5 fw-bold mb-0 text-danger">CERTIFICATE REVOKED</h4>
+              <div class="small">This certificate has been officially revoked by {{ college_name }} and is no longer valid.</div>
+            </div>
+          </div>
+          <hr>
+          <div class="small">
+            <strong>Verification ID:</strong> <code>{{ result.verification_id }}</code> &nbsp;|&nbsp;
+            <strong>Certificate No:</strong> {{ result.certificate_number }} &nbsp;|&nbsp;
+            <strong>Student:</strong> {{ result.student_name }} (<code>{{ result.masked_usn }}</code>)<br>
+            <strong>Revoked At:</strong> {{ result.revoked_at }} &nbsp;|&nbsp;
+            <strong>Official Reason:</strong> <span class="fw-semibold text-danger">{{ result.revocation_reason }}</span>
+          </div>
+        </div>
+      {% elif result and result.is_tamper_free %}
+        <div class="card border shadow-sm p-4">
+          <div class="alert alert-success border-success d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex align-items-center gap-3">
+              <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                <i class="fa-solid fa-shield-halved fa-lg"></i>
+              </div>
+              <div>
+                <div class="fw-bold fs-6 text-success">CRYPTOGRAPHICALLY VERIFIED &amp; AUTHENTIC</div>
+                <div class="small text-dark">Live SHA-256 signature matches the official record issued by {{ college_code }}.</div>
+              </div>
+            </div>
+            <a href="{{ url_for('public.download_verified_pdf', verification_id=result.verification_id) }}" class="btn btn-success btn-sm fw-semibold">
+              <i class="fa-solid fa-file-pdf me-1"></i>Download Original PDF
+            </a>
+          </div>
+
+          <div class="row g-4 align-items-start">
+            <div class="col-md-8">
+              <h6 class="text-uppercase text-muted fw-bold small mb-3">Certificate Metadata</h6>
+              <table class="table table-sm table-borderless small mb-0">
+                <tr><th style="width: 165px;">Verification ID:</th><td><code>{{ result.verification_id }}</code></td></tr>
+                <tr><th>Certificate No:</th><td class="fw-semibold">{{ result.certificate_number }}</td></tr>
+                <tr><th>Document Type:</th><td class="fw-semibold text-primary">{{ result.document_type_name }}</td></tr>
+                <tr><th>Student Name:</th><td class="fw-bold">{{ result.student_name }}</td></tr>
+                <tr><th>USN (Privacy Masked):</th><td><code>{{ result.masked_usn }}</code></td></tr>
+                <tr><th>Department &amp; Sem:</th><td>{{ result.dept_name }} (Sem {{ result.semester }})</td></tr>
+                <tr><th>Institution:</th><td>{{ result.college_name }}</td></tr>
+                <tr><th>Issue Date:</th><td>{{ result.issue_date }} (Verified {{ result.verified_count }} times)</td></tr>
+              </table>
+            </div>
+            <div class="col-md-4 text-center border-start">
+              <p class="small fw-bold text-muted mb-2">Direct Verification QR</p>
+              {% if result.qr_b64 %}
+                <img src="data:image/png;base64,{{ result.qr_b64 }}" alt="Certificate QR Code" class="img-fluid border rounded p-2 bg-white mb-2" style="max-width: 145px;">
+              {% endif %}
+              <div class="small text-muted">Scan to re-verify live</div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          {% if result.computed_hash %}
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-bold text-uppercase text-muted"><i class="fa-solid fa-fingerprint me-1"></i>SHA-256 Tamper-Proof Fingerprint</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary py-0"
+                        onclick="navigator.clipboard.writeText('{{ result.computed_hash }}'); this.innerText='Copied!';">
+                  Copy Hash
+                </button>
+              </div>
+              <div class="p-3 rounded text-break" style="background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:0.82rem;">
+                {{ result.computed_hash }}
+              </div>
+            </div>
+          {% endif %}
+
+          <div>
+            <h6 class="text-uppercase text-muted fw-bold small mb-3"><i class="fa-solid fa-timeline me-2"></i>Institutional Approval Audit Trail</h6>
+            <div class="border-start border-2 border-success ps-3 ms-2">
+              <div class="mb-3">
+                <div class="fw-bold small text-success"><i class="fa-solid fa-circle-check me-1"></i>Student Applied</div>
+                <div class="small text-dark">Application <code>{{ result.application_uid }}</code> submitted by <strong>{{ result.student_name }}</strong></div>
+                <div class="small text-muted">Timestamp: {{ result.submitted_at }}</div>
+              </div>
+              <div class="mb-3">
+                <div class="fw-bold small text-success"><i class="fa-solid fa-circle-check me-1"></i>HOD Verified</div>
+                <div class="small text-dark">Authorized By: <strong>{{ result.hod_name }}</strong></div>
+                <div class="small text-muted">Timestamp: {{ result.hod_verified_at or 'Recorded' }}</div>
+              </div>
+              <div class="mb-3">
+                <div class="fw-bold small text-success"><i class="fa-solid fa-circle-check me-1"></i>Principal Approved</div>
+                <div class="small text-dark">Authorized By: <strong>{{ result.principal_name }}</strong></div>
+                <div class="small text-muted">Timestamp: {{ result.principal_approved_at or 'Recorded' }}</div>
+              </div>
+              <div>
+                <div class="fw-bold small text-success"><i class="fa-solid fa-stamp me-1"></i>Certificate Issued &amp; Sealed</div>
+                <div class="small text-muted">Timestamp: {{ result.issued_at }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% elif result and not result.is_tamper_free %}
+        <div class="alert alert-danger border-danger shadow-sm">
+          <h5 class="fw-bold mb-1"><i class="fa-solid fa-triangle-exclamation me-2"></i>Verification Failed &mdash; Integrity Mismatch</h5>
+          <p class="small mb-0">
+            Certificate <code>{{ result.verification_id }}</code> failed live SHA-256 signature verification. The record may have been altered or lacks a valid cryptographic seal.
+          </p>
+        </div>
+      {% else %}
+        <div class="alert alert-danger border-danger shadow-sm">
+          <i class="fa-solid fa-triangle-exclamation me-2"></i>
+          <strong>Invalid or Unrecognized Certificate ID:</strong> No genuine issued certificate matched <code>{{ verification_id }}</code>.
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const dropZone = document.getElementById("pdfDropZone");
+  const fileInput = document.getElementById("pdfVerifyInput");
+  const resultBox = document.getElementById("pdfVerifyResult");
+  if (!dropZone || !fileInput || !resultBox) return;
+
+  dropZone.addEventListener("click", () => fileInput.click());
+  dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("border-primary");
+  });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-primary"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("border-primary");
+    if (e.dataTransfer.files.length) handlePdfFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length) handlePdfFile(fileInput.files[0]);
+  });
+
+  async function handlePdfFile(file) {
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      resultBox.innerHTML = '<div class="alert alert-danger small mb-0">Invalid file type. Please upload a .pdf certificate file.</div>';
+      return;
+    }
+    resultBox.innerHTML = '<div class="small text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Computing SHA-256 & verifying...</div>';
+    const formData = new FormData();
+    formData.append("pdf_file", file);
+    try {
+      const resp = await fetch("/api/verify-pdf", {
+        method: "POST",
+        headers: { "X-CSRFToken": document.querySelector('meta[name="csrf-token"]')?.content || "" },
+        body: formData
+      });
+      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      const d = await resp.json();
+      if (d.status === "authentic") {
+        resultBox.innerHTML = `<div class="alert alert-success small mb-0">
+          <div class="fw-bold"><i class="fa-solid fa-shield-halved me-1"></i>VERIFIED AUTHENTIC</div>
+          <div><strong>${esc(d.student_name)}</strong> (<code>${esc(d.usn)}</code>) &mdash; ${esc(d.document_type)}</div>
+          <div>Issue Date: ${esc(d.issue_date)} | Verify ID: <code>${esc(d.verification_id)}</code></div>
+          <div class="text-muted mt-1">HOD: ${esc(d.hod_name)} (${esc(d.hod_verified_at)})<br>Principal: ${esc(d.principal_name)} (${esc(d.principal_approved_at)})</div>
+        </div>`;
+      } else if (d.status === "revoked") {
+        resultBox.innerHTML = `<div class="alert alert-danger small mb-0">
+          <div class="fw-bold"><i class="fa-solid fa-ban me-1"></i>CERTIFICATE REVOKED</div>
+          <div>${esc(d.student_name)} (<code>${esc(d.usn)}</code>) &mdash; ${esc(d.document_type)}</div>
+          <div>Revoked At: ${esc(d.revoked_at)} | Reason: <strong>${esc(d.revocation_reason)}</strong></div>
+        </div>`;
+      } else if (d.status === "tampered") {
+        resultBox.innerHTML = `<div class="alert alert-danger small mb-0">
+          <div class="fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>TAMPERED / UNRECOGNIZED FILE</div>
+          <div>${esc(d.message)}</div>
+          <div class="text-break mt-1"><code>SHA-256: ${esc(d.pdf_hash)}</code></div>
+        </div>`;
+      } else {
+        resultBox.innerHTML = `<div class="alert alert-danger small mb-0">${esc(d.message || "Verification error.")}</div>`;
+      }
+    } catch (err) {
+      resultBox.innerHTML = '<div class="alert alert-danger small mb-0">Could not verify PDF right now.</div>';
+    }
+  }
+});
+</script>
+{% endblock %}

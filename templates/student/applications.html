@@ -1,0 +1,59 @@
+{% extends "student/student_base.html" %}
+{% block title %}My Applications - {{ college_code }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('student.dashboard') }}">Student</a></li>
+<li class="breadcrumb-item active">My Applications</li>
+{% endblock %}
+{% block dashboard_content %}
+<div class="card border shadow-sm">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h2 class="h6 mb-0 fw-bold text-primary">My Document Applications</h2>
+    <div class="d-flex gap-2">
+      <input type="text" id="quickTableSearch" class="form-control form-control-sm" placeholder="Quick search...">
+      <a href="{{ url_for('student.apply_document') }}" class="btn btn-primary btn-sm text-nowrap">+ New Application</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small filterable-table">
+      <thead class="table-light">
+        <tr>
+          <th>Application ID</th>
+          <th>Document Type</th>
+          <th>Purpose</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in apps %}
+          {% set label, color = a.status|status_badge %}
+          <tr>
+            <td><code>{{ a.application_uid }}</code></td>
+            <td class="fw-semibold">{{ a.doc_name }}</td>
+            <td>{{ a.purpose }}</td>
+            <td>{{ a.submitted_at }}</td>
+            <td><span class="badge bg-{{ color }}">{{ label }}</span></td>
+            <td>
+              <a href="{{ url_for('student.application_detail', app_id=a.id) }}" class="btn btn-sm btn-outline-primary">
+                View &amp; Track
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6">
+              {% set empty_icon = 'fa-file-circle-plus' %}
+              {% set empty_title = 'No applications submitted yet' %}
+              {% set empty_message = 'Start by submitting a Bonafide, Study, Transfer Certificate, or Marks Card request.' %}
+              {% set empty_action_url = url_for('student.apply_document') %}
+              {% set empty_action_label = 'Apply for Document' %}
+              {% include "partials/empty_state.html" %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

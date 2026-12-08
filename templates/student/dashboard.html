@@ -1,0 +1,132 @@
+{% extends "student/student_base.html" %}
+{% block title %}Student Dashboard - {{ college_code }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Student Dashboard</li>
+{% endblock %}
+{% block dashboard_content %}
+<!-- Student Identity Banner -->
+<div class="card border shadow-sm mb-4">
+  <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+      {% if student.photo_path %}
+        <img src="{{ url_for('serve_photo', filename=student.photo_path.replace('photos/', '')) }}" alt="Profile Photo" class="rounded-circle border" style="width:68px;height:68px;object-fit:cover;">
+      {% else %}
+        <div class="inst-emblem" style="width:64px;height:64px;font-size:1.3rem;">{{ student.full_name[:2]|upper }}</div>
+      {% endif %}
+      <div>
+        <h2 class="h5 fw-bold text-primary mb-1">{{ student.full_name }}</h2>
+        <div class="small text-muted">
+          <strong>USN:</strong> <code>{{ student.usn }}</code> &nbsp;|&nbsp;
+          <strong>Dept:</strong> {{ student.dept_name }} ({{ student.dept_code }}) &nbsp;|&nbsp;
+          <strong>Semester:</strong> {{ student.semester }} &nbsp;|&nbsp;
+          <strong>Academic Year:</strong> {{ student.academic_year }}
+        </div>
+      </div>
+    </div>
+    <a href="{{ url_for('student.apply_document') }}" class="btn btn-primary fw-semibold">
+      <i class="fa-solid fa-plus me-1"></i>New Document Request
+    </a>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Applications</div>
+      <div class="kpi-value">{{ counts.total or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card warning">
+      <div class="kpi-label">Pending</div>
+      <div class="kpi-value text-warning">{{ counts.pending or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card info">
+      <div class="kpi-label">Approved</div>
+      <div class="kpi-value text-info">{{ counts.approved or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-6 col-xl">
+    <div class="kpi-card danger">
+      <div class="kpi-label">Rejected</div>
+      <div class="kpi-value text-danger">{{ counts.rejected or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl">
+    <div class="kpi-card success">
+      <div class="kpi-label">Issued Documents</div>
+      <div class="kpi-value text-success">{{ counts.issued or 0 }}</div>
+    </div>
+  </div>
+</div>
+
+{% if latest_app_stages %}
+  <div class="mb-2 d-flex justify-content-between align-items-center">
+    <span class="small fw-bold text-muted">Latest Application: <code>{{ latest_app.application_uid }}</code> ({{ latest_app.doc_name }})</span>
+    <a href="{{ url_for('student.application_detail', app_id=latest_app.id) }}" class="small">View Full Details &rarr;</a>
+  </div>
+  {% set stages = latest_app_stages %}
+  {% include "partials/tracker.html" %}
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h3 class="h6 mb-0 fw-bold text-primary">Recent Applications</h3>
+        <a href="{{ url_for('student.applications') }}" class="small">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>App ID</th>
+              <th>Document</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in recent_apps %}
+              {% set label, color = a.status|status_badge %}
+              <tr>
+                <td><code>{{ a.application_uid }}</code></td>
+                <td>{{ a.doc_name }}</td>
+                <td><span class="badge bg-{{ color }}">{{ label }}</span></td>
+                <td><a href="{{ url_for('student.application_detail', app_id=a.id) }}" class="btn btn-sm btn-outline-primary">Track</a></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No applications submitted yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card border shadow-sm h-100">
+      <div class="card-header bg-white fw-bold text-primary">Recent Activities</div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush small">
+          {% for act in recent_activity %}
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between">
+                <strong class="text-primary">{{ act.application_uid }}</strong>
+                <span class="text-muted">{{ act.created_at }}</span>
+              </div>
+              <div>{{ act.doc_name }} &mdash; <span class="text-capitalize">{{ act.status.replace('_', ' ') }}</span></div>
+              {% if act.remarks %}<div class="text-muted fst-italic">{{ act.remarks }}</div>{% endif %}
+            </li>
+          {% else %}
+            <li class="list-group-item text-center text-muted py-4">No recent activity.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

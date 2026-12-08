@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Terms & Conditions - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="card border shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 text-primary fw-bold mb-3"><i class="fa-solid fa-file-contract me-2"></i>Terms &amp; Conditions</h2>
+    <p class="small text-muted">Last Updated: December 2026 | {{ college_name }}</p>
+
+    <h3 class="h6 fw-bold mt-3">1. Acceptable Use</h3>
+    <p class="small">This portal is provided exclusively for students, faculty (HOD), Principal, and authorized Admin Staff of {{ college_name }} for legitimate academic record and document issuance workflows.</p>
+
+    <h3 class="h6 fw-bold mt-3">2. Account Responsibilities &amp; Accuracy</h3>
+    <p class="small">Users are responsible for safeguarding their login credentials and ensuring all submitted USN, personal details, purposes, and supporting documents are accurate and authentic.</p>
+
+    <h3 class="h6 fw-bold mt-3">3. Application &amp; Approval Procedures</h3>
+    <p class="small">All document requests follow the institutional multi-level approval workflow (Student &rarr; HOD Verification &rarr; Principal Final Approval &rarr; Admin Issuance). Submission of an application does not guarantee automatic approval; applications may be rejected or returned for clarification with remarks.</p>
+
+    <h3 class="h6 fw-bold mt-3">4. Prohibited Activities &amp; Suspension</h3>
+    <p class="small">Attempting unauthorized access, submitting forged documents, tampering with issued PDFs or QR verification IDs, or automating abusive requests is strictly prohibited and may result in account suspension and disciplinary action.</p>
+
+    <h3 class="h6 fw-bold mt-3">5. Changes to Terms</h3>
+    <p class="small mb-0">The institution reserves the right to update these terms at any time. Continued use of the portal constitutes acceptance of updated terms.</p>
+  </div>
+</div>
+{% endblock %}

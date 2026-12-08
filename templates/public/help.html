@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Help & Support - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="card border shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 text-primary fw-bold mb-3">Help &amp; Frequently Asked Questions</h2>
+    <div class="accordion" id="helpAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">How do I register as a student?</button></h2>
+        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#helpAccordion">
+          <div class="accordion-body small">Click <strong>Portal Logins &rarr; New Student Registration</strong>, enter your unique USN, department, semester, and personal details to activate your account.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">What happens if my application is returned for clarification?</button></h2>
+        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+          <div class="accordion-body small">Open your application details page to view the Principal's clarification remarks, update your purpose or supporting document, and resubmit.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">How can an employer or university verify my certificate?</button></h2>
+        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+          <div class="accordion-body small">They can scan the QR code printed on the issued PDF or visit the <a href="{{ url_for('public.verify_certificate') }}">Verify Certificate</a> page with the Verification ID.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

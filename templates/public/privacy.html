@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="card border shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 text-primary fw-bold mb-3"><i class="fa-solid fa-shield-halved me-2"></i>Privacy Policy</h2>
+    <p class="small text-muted">Last Updated: December 2026 | {{ college_name }}</p>
+
+    <h3 class="h6 fw-bold mt-3">1. Information We Collect</h3>
+    <p class="small">We collect student academic and contact information required for official record management and certificate issuance, including full name, USN, date of birth, gender, department, semester, academic year, email address, mobile number, residential address, profile photo, and supporting documents uploaded with applications.</p>
+
+    <h3 class="h6 fw-bold mt-3">2. Purpose of Collection &amp; Data Usage</h3>
+    <p class="small">Collected data is used strictly for verifying student identity, processing Bonafide, Study, Transfer Certificate, and Marks Card applications through HOD, Principal, and Admin authorities, sending status notifications, and enabling QR-based certificate authenticity verification.</p>
+
+    <h3 class="h6 fw-bold mt-3">3. Data Storage &amp; Security</h3>
+    <p class="small">All records are stored in the institutional MySQL database with password hashing, role-based access control, CSRF protection, and restricted document access. Public QR verification displays only minimal non-sensitive details (masked USN, student name, document type, issue date, and college name).</p>
+
+    <h3 class="h6 fw-bold mt-3">4. Data Access Restrictions</h3>
+    <p class="small">Students can access only their own records and documents. HODs can access only applications within their assigned department. Principals and Admin Staff access only records required for authorized verification, approval, and issuance.</p>
+
+    <h3 class="h6 fw-bold mt-3">5. Data Retention &amp; Account Deactivation</h3>
+    <p class="small">Users may request account deactivation from Account Settings. Upon deactivation, portal login access is disabled, while official academic records, approval audit history, and issued certificate verification records are retained by the institution for statutory and verification purposes.</p>
+
+    <h3 class="h6 fw-bold mt-3">6. Contact for Privacy Concerns</h3>
+    <p class="small mb-0">For privacy inquiries, contact the Academic Records Cell at <strong>{{ college_email }}</strong> or call <strong>{{ college_phone }}</strong>.</p>
+  </div>
+</div>
+{% endblock %}

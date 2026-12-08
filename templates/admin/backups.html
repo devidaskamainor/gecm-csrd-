@@ -1,0 +1,70 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Database Backups - Admin{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+<li class="breadcrumb-item active">Database Backups</li>
+{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h2 class="h5 fw-bold text-primary mb-0">Database Backup &amp; Retention</h2>
+    <div class="small text-muted">Stored in a non-public server directory. Retention: {{ retention_days }} days (max {{ max_files }} files).</div>
+  </div>
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-primary fw-semibold">
+      <i class="fa-solid fa-database me-1"></i>Create Manual Backup Now
+    </button>
+  </form>
+</div>
+
+<div class="card border shadow-sm mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light"><tr><th>Backup Filename</th><th>Size (KB)</th><th>Created At</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for b in backups %}
+          <tr>
+            <td>
+              <code>{{ b.filename }}</code>
+              {% if b.encrypted %}<span class="badge bg-success ms-1">Encrypted</span>{% endif %}
+              {% if b.has_integrity_hash %}<span class="badge bg-info text-dark ms-1">SHA-256</span>{% endif %}
+            </td>
+            <td>{{ b.size_kb }} KB</td>
+            <td>{{ b.created_at }}</td>
+            <td class="d-flex gap-1">
+              <form method="POST" action="{{ url_for('admin.verify_backup', filename=b.filename) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-success">
+                  <i class="fa-solid fa-shield-check me-1"></i>Verify
+                </button>
+              </form>
+              <a href="{{ url_for('admin.download_backup', filename=b.filename) }}" class="btn btn-sm btn-outline-primary">
+                <i class="fa-solid fa-download me-1"></i>Download
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4" class="text-center py-4 text-muted">
+              <i class="fa-solid fa-database fa-2x mb-2 d-block"></i>
+              No database backups created yet. Click <strong>Create Manual Backup Now</strong> above.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card border shadow-sm">
+  <div class="card-header bg-white fw-bold text-primary">Database Restoration Instructions</div>
+  <div class="card-body small">
+    <ol class="mb-0">
+      <li>Ensure MySQL 8.0 service is running and select the target database (<code>student_records_db</code>).</li>
+      <li>Run: <code>mysql -u root -p student_records_db &lt; backups/backup_student_records_db_YYYYMMDD_HHMMSS.sql</code></li>
+      <li>Restart the Flask application server to refresh the connection pool.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

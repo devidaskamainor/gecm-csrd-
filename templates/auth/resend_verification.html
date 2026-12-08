@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Verify Email - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card border shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h2 class="h5 mb-0"><i class="fa-solid fa-envelope-circle-check me-2"></i>Resend Email Verification</h2>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">USN, Username, or Registered Email</label>
+            <input type="text" name="identifier" class="form-control" value="{{ session.get('username', '') }}" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 fw-semibold">Send Verification Link</button>
+        </form>
+        {% if demo_link %}
+          <div class="alert alert-info mt-3 small mb-0">
+            <strong>Verification Link (SMTP not configured):</strong><br>
+            <a href="{{ demo_link }}">{{ demo_link }}</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

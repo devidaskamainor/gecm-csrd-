@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Available Documents - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="card border shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 text-primary fw-bold mb-3">Available Official Documents</h2>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Code</th>
+            <th>Document Name</th>
+            <th>Description</th>
+            <th>Est. Processing</th>
+            <th>Supporting Doc</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dt in doc_types %}
+          <tr>
+            <td><code>{{ dt.code }}</code></td>
+            <td class="fw-semibold">{{ dt.name }}</td>
+            <td class="small">{{ dt.description }}</td>
+            <td>{{ dt.processing_days }} Days</td>
+            <td>
+              {% if dt.requires_supporting_doc %}
+                <span class="badge bg-warning text-dark">Required</span>
+              {% else %}
+                <span class="badge bg-secondary">Optional</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

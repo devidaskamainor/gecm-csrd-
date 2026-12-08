@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}How It Works - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="card border shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 text-primary fw-bold mb-3">How the Document Issuance Workflow Works</h2>
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="p-3 border rounded bg-light h-100">
+          <div class="badge bg-primary mb-2">Step 1</div>
+          <h3 class="h6 fw-bold">Student Submission</h3>
+          <p class="small text-muted mb-0">Log in with USN, select document type, provide purpose &amp; attachments, and receive a unique Application ID.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 border rounded bg-light h-100">
+          <div class="badge bg-info text-dark mb-2">Step 2</div>
+          <h3 class="h6 fw-bold">HOD Verification</h3>
+          <p class="small text-muted mb-0">Department HOD reviews academic standing and recommends approval or rejects with remarks.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 border rounded bg-light h-100">
+          <div class="badge bg-warning text-dark mb-2">Step 3</div>
+          <h3 class="h6 fw-bold">Principal Approval</h3>
+          <p class="small text-muted mb-0">Principal grants final approval, rejects, or returns the application for clarification.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 border rounded bg-light h-100">
+          <div class="badge bg-success mb-2">Step 4</div>
+          <h3 class="h6 fw-bold">Admin Issuance &amp; QR</h3>
+          <p class="small text-muted mb-0">Admin generates or uploads the official PDF with QR verification code and issues it to the student.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

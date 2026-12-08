@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ portal_title }} - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card border shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h2 class="h5 mb-0"><i class="fa-solid fa-lock me-2"></i>{{ portal_title }}</h2>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">
+              {% if role == 'student' %}USN or Email{% else %}Username or Email{% endif %}
+            </label>
+            <input type="text" name="username" class="form-control" required autofocus
+                   placeholder="{% if role == 'student' %}e.g., 1VI23CS001{% else %}Enter username{% endif %}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control" required placeholder="Enter password">
+          </div>
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-primary fw-semibold">Sign In</button>
+          </div>
+          <div class="d-flex justify-content-between small">
+            <a href="{{ url_for('auth.forgot_password') }}">Forgot Password?</a>
+            {% if role == 'student' %}
+              <a href="{{ url_for('auth.register_student') }}">New Student? Register</a>
+            {% else %}
+              <a href="{{ url_for('auth.login_selector') }}">Switch Portal</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

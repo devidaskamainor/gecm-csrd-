@@ -1,0 +1,87 @@
+<!-- Preview Draft PDF Modal -->
+<div class="modal fade" id="previewDraftModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-file-pdf me-2"></i>Preview Draft Certificate PDF (<span id="previewAppUid"></span>)</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0" style="height: 72vh;">
+        <iframe id="previewDraftFrame" src="" style="width: 100%; height: 100%; border: 0;"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Application Modal with Quick-Select Reason Chips -->
+<div class="modal fade" id="rejectReasonModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="POST" id="rejectReasonForm" class="modal-content">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="decision" value="rejected">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="fa-solid fa-circle-xmark me-2"></i>Reject Application <span id="rejectAppUid"></span></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2 small fw-semibold text-muted">Quick-Select Rejection Reasons:</div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <button type="button" class="btn btn-outline-danger btn-sm reject-chip" data-reason="Fee Dues Pending">Fee Dues Pending</button>
+          <button type="button" class="btn btn-outline-danger btn-sm reject-chip" data-reason="Missing No-Dues PDF">Missing No-Dues PDF</button>
+          <button type="button" class="btn btn-outline-danger btn-sm reject-chip" data-reason="Incorrect USN/Semester Details">Incorrect USN/Semester Details</button>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Rejection Remarks (Required) *</label>
+          <textarea name="remarks" id="rejectRemarksInput" class="form-control" rows="3" placeholder="Select a reason chip above or write custom remarks..." required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-danger btn-sm fw-semibold">Confirm Rejection</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const previewModal = document.getElementById("previewDraftModal");
+    if (previewModal) {
+      previewModal.addEventListener("show.bs.modal", function (event) {
+        const btn = event.relatedTarget;
+        document.getElementById("previewDraftFrame").src = btn.getAttribute("data-preview-url");
+        document.getElementById("previewAppUid").textContent = btn.getAttribute("data-app-uid");
+      });
+      previewModal.addEventListener("hidden.bs.modal", function () {
+        document.getElementById("previewDraftFrame").src = "";
+      });
+    }
+
+    const rejectModal = document.getElementById("rejectReasonModal");
+    if (rejectModal) {
+      rejectModal.addEventListener("show.bs.modal", function (event) {
+        const btn = event.relatedTarget;
+        document.getElementById("rejectReasonForm").action = btn.getAttribute("data-reject-url");
+        document.getElementById("rejectAppUid").textContent = btn.getAttribute("data-app-uid");
+        document.getElementById("rejectRemarksInput").value = "";
+      });
+      document.querySelectorAll(".reject-chip").forEach((chip) => {
+        chip.addEventListener("click", function () {
+          const ta = document.getElementById("rejectRemarksInput");
+          const val = this.getAttribute("data-reason");
+          ta.value = ta.value.trim() ? ta.value.trim() + "; " + val : val;
+          ta.focus();
+        });
+      });
+    }
+
+    const selectAll = document.getElementById("selectAllBulk");
+    if (selectAll) {
+      selectAll.addEventListener("change", function () {
+        document.querySelectorAll(".bulk-app-checkbox").forEach((cb) => {
+          cb.checked = this.checked;
+        });
+      });
+    }
+  });
+</script>

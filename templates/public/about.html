@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}About the System - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="card border shadow-sm">
+  <div class="card-body p-4">
+    <h2 class="h4 text-primary fw-bold mb-3">About {{ college_name }}</h2>
+    <p>
+      <strong>Government Engineering College, Mosalehosahalli</strong> is a state-run engineering institution
+      in Hassan district, Karnataka, affiliated with <strong>Visvesvaraya Technological University (VTU)</strong>
+      and approved by <strong>AICTE</strong>. Established in <strong>2019</strong>, it admits students primarily
+      through KCET and operates under the <strong>Department of Technical Education, Government of Karnataka</strong>.
+    </p>
+    <p class="text-muted small mb-4">
+      <strong>Location:</strong> {{ college_address }} &nbsp;|&nbsp;
+      <strong>Hours:</strong> {{ college_hours }} &nbsp;|&nbsp;
+      <strong>Contact:</strong> {{ college_phone }} / {{ college_email }}
+    </p>
+    <div class="p-3 border rounded bg-light mb-3 small">
+      <h3 class="h6 fw-bold text-primary mb-2">Courses Offered</h3>
+      <p class="mb-1"><strong>Undergraduate (B.E. / B.Tech):</strong> Artificial Intelligence and Data Science, Computer Science and Engineering, Civil Engineering, Electronics and Communication Engineering, Electrical and Electronics Engineering, and Mechanical Engineering.</p>
+      <p class="mb-0"><strong>Postgraduate (M.Tech):</strong> Civil Engineering, Construction Technology, Mechanical Engineering, and Machine Design.</p>
+    </div>
+    <div class="row g-3 mt-2">
+      <div class="col-md-6">
+        <div class="p-3 border rounded bg-light h-100">
+          <h3 class="h6 fw-bold text-primary">Key Objectives</h3>
+          <ul class="small mb-0">
+            <li>Eliminate manual paper forms and physical queues for certificates.</li>
+            <li>Enforce structured multi-level verification (HOD → Principal → Admin).</li>
+            <li>Provide real-time visual progress tracking and instant notifications.</li>
+            <li>Guarantee authenticity using automated PDF generation and QR verification.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="p-3 border rounded bg-light h-100">
+          <h3 class="h6 fw-bold text-primary">Four Role-Based Portals</h3>
+          <ul class="small mb-0">
+            <li><strong>Student Portal:</strong> Apply, track progress, and download issued PDFs.</li>
+            <li><strong>HOD Portal:</strong> Department-level verification and recommendation.</li>
+            <li><strong>Principal Portal:</strong> Second-level final approval, rejection, or return for clarification.</li>
+            <li><strong>Admin Portal:</strong> Student record management, analytics, and QR-secured issuance.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

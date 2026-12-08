@@ -1,0 +1,107 @@
+<div class="card border shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h3 class="h6 mb-0 fw-bold text-primary"><i class="fa-solid fa-chart-pie me-2"></i>Institutional Analytics</h3>
+    <span class="small text-muted">Live MySQL Metrics</span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Applications</div>
+          <div class="kpi-value" id="anaTotalApps">-</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card teal">
+          <div class="kpi-label">Avg. Turnaround</div>
+          <div class="kpi-value" id="anaAvgHours">-</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card success">
+          <div class="kpi-label">Approval Rate</div>
+          <div class="kpi-value text-success" id="anaApprovalRate">-</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="kpi-card danger">
+          <div class="kpi-label">Pending Bottlenecks (&gt;24h)</div>
+          <div class="kpi-value text-danger" id="anaBottlenecks">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="p-3 border rounded h-100">
+          <div class="small fw-bold text-primary mb-2">Applications by Document Type</div>
+          <canvas id="instDocTypeChart" height="210"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="p-3 border rounded h-100">
+          <div class="small fw-bold text-primary mb-2">Department Pending vs. Issued</div>
+          <canvas id="instDeptWorkloadChart" height="210"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="p-3 border rounded h-100">
+          <div class="small fw-bold text-primary mb-2">Monthly Issuance Trend (6M)</div>
+          <canvas id="instMonthlyTrendChart" height="210"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+  try {
+    const resp = await fetch("/api/admin/analytics");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    document.getElementById("anaTotalApps").textContent = data.kpis.total_applications;
+    document.getElementById("anaAvgHours").textContent = data.kpis.avg_turnaround_hours + "h";
+    document.getElementById("anaApprovalRate").textContent = data.kpis.approval_rate_pct + "%";
+    document.getElementById("anaBottlenecks").textContent = data.kpis.pending_bottlenecks;
+
+    new Chart(document.getElementById("instDocTypeChart"), {
+      type: "doughnut",
+      data: {
+        labels: data.by_doc_type.labels,
+        datasets: [{ data: data.by_doc_type.counts, backgroundColor: ["#142f7b", "#0f5757", "#d97706", "#1d4ed8"] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+
+    new Chart(document.getElementById("instDeptWorkloadChart"), {
+      type: "bar",
+      data: {
+        labels: data.by_department.labels,
+        datasets: [
+          { label: "Pending", data: data.by_department.pending, backgroundColor: "#d97706" },
+          { label: "Issued", data: data.by_department.issued, backgroundColor: "#0f5757" }
+        ]
+      },
+      options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true } } }
+    });
+
+    new Chart(document.getElementById("instMonthlyTrendChart"), {
+      type: "line",
+      data: {
+        labels: data.monthly_issuance.labels,
+        datasets: [{
+          label: "Issued PDFs",
+          data: data.monthly_issuance.counts,
+          borderColor: "#142f7b",
+          backgroundColor: "rgba(20, 47, 123, 0.12)",
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: { responsive: true }
+    });
+  } catch (e) {}
+});
+</script>

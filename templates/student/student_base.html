@@ -1,0 +1,18 @@
+{% extends "dashboard_base.html" %}
+{% block sidebar_links %}
+<a class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" href="{{ url_for('student.dashboard') }}">
+  <i class="fa-solid fa-gauge"></i> Dashboard
+</a>
+<a class="nav-link {% if request.endpoint == 'student.profile' %}active{% endif %}" href="{{ url_for('student.profile') }}">
+  <i class="fa-solid fa-id-card"></i> My Profile
+</a>
+<a class="nav-link {% if request.endpoint == 'student.apply_document' %}active{% endif %}" href="{{ url_for('student.apply_document') }}">
+  <i class="fa-solid fa-file-circle-plus"></i> Apply for Document
+</a>
+<a class="nav-link {% if request.endpoint in ('student.applications', 'student.application_detail') %}active{% endif %}" href="{{ url_for('student.applications') }}">
+  <i class="fa-solid fa-list-check"></i> My Applications
+</a>
+<a class="nav-link {% if request.endpoint == 'student.my_documents' %}active{% endif %}" href="{{ url_for('student.my_documents') }}">
+  <i class="fa-solid fa-file-pdf"></i> My Documents
+</a>
+{% endblock %}

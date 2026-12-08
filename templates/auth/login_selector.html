@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Portal Logins - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="text-center mb-4">
+  <h2 class="h4 text-primary fw-bold">Select Your Portal</h2>
+  <p class="text-muted small">Choose the appropriate role-based portal to sign in securely.</p>
+</div>
+<div class="row g-4">
+  <div class="col-md-6 col-lg-3">
+    <div class="card border shadow-sm h-100 text-center p-3">
+      <div class="card-body d-flex flex-column">
+        <i class="fa-solid fa-user-graduate fa-3x text-primary mb-3"></i>
+        <h3 class="h5 fw-bold">Student Portal</h3>
+        <p class="small text-muted flex-grow-1">Apply for Bonafide, Study, TC, Marks Card, track status &amp; download PDFs.</p>
+        <a href="{{ url_for('auth.student_login') }}" class="btn btn-primary w-100 mb-2">Student Login</a>
+        <a href="{{ url_for('auth.register_student') }}" class="btn btn-outline-secondary btn-sm w-100">New Registration</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card border shadow-sm h-100 text-center p-3">
+      <div class="card-body d-flex flex-column">
+        <i class="fa-solid fa-user-tie fa-3x text-info mb-3"></i>
+        <h3 class="h5 fw-bold">HOD Portal</h3>
+        <p class="small text-muted flex-grow-1">First-level department verification, recommendation &amp; rejection remarks.</p>
+        <a href="{{ url_for('auth.hod_login') }}" class="btn btn-info text-white w-100">HOD Login</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card border shadow-sm h-100 text-center p-3">
+      <div class="card-body d-flex flex-column">
+        <i class="fa-solid fa-building-columns fa-3x text-warning mb-3"></i>
+        <h3 class="h5 fw-bold">Principal Portal</h3>
+        <p class="small text-muted flex-grow-1">Second-level final approval, rejection, or return for clarification.</p>
+        <a href="{{ url_for('auth.principal_login') }}" class="btn btn-warning fw-semibold w-100">Principal Login</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card border shadow-sm h-100 text-center p-3">
+      <div class="card-body d-flex flex-column">
+        <i class="fa-solid fa-user-shield fa-3x text-danger mb-3"></i>
+        <h3 class="h5 fw-bold">Admin Portal</h3>
+        <p class="small text-muted flex-grow-1">Manage student records, analytics, PDF generation &amp; QR certificate issuance.</p>
+        <a href="{{ url_for('auth.admin_login') }}" class="btn btn-danger w-100">Admin Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends "principal/principal_base.html" %}
+{% block title %}Principal Dashboard - {{ college_code }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Principal Dashboard</li>
+{% endblock %}
+{% block dashboard_content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Received</div>
+      <div class="kpi-value">{{ counts.total_received or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card info">
+      <div class="kpi-label">Awaiting Approval</div>
+      <div class="kpi-value text-info">{{ counts.awaiting_approval or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="kpi-card success">
+      <div class="kpi-label">Approved</div>
+      <div class="kpi-value text-success">{{ counts.approved or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-6 col-xl">
+    <div class="kpi-card danger">
+      <div class="kpi-label">Rejected</div>
+      <div class="kpi-value text-danger">{{ counts.rejected or 0 }}</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl">
+    <div class="kpi-card warning">
+      <div class="kpi-label">Returned</div>
+      <div class="kpi-value text-warning">{{ counts.returned or 0 }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="card border shadow-sm mb-3">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Search USN / App ID</label>
+        <input type="text" name="search" class="form-control form-control-sm" value="{{ search }}" placeholder="USN or APP-...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Branch / Department</label>
+        <select name="department_id" class="form-select form-select-sm">
+          <option value="">All Branches</option>
+          {% for d in departments %}
+            <option value="{{ d.id }}" {% if dept_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Document Type</label>
+        <select name="doc_type_id" class="form-select form-select-sm">
+          <option value="">All Types</option>
+          {% for dt in doc_types %}
+            <option value="{{ dt.id }}" {% if doc_type_id == dt.id %}selected{% endif %}>{{ dt.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for st in ['hod_approved','principal_approved','principal_rejected','returned_for_clarification','issued'] %}
+            <option value="{{ st }}" {% if status == st %}selected{% endif %}>{{ st.replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small fw-semibold">Sort</label>
+        <select name="sort" class="form-select form-select-sm">
+          <option value="newest" {% if sort != 'oldest' %}selected{% endif %}>Default</option>
+          <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
+        </select>
+      </div>
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-primary btn-sm">Go</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-warning shadow-sm mb-4">
+  <div class="card-header bg-warning bg-opacity-10 d-flex justify-content-between align-items-center">
+    <h2 class="h6 mb-0 fw-bold text-dark"><i class="fa-solid fa-signature me-2 text-warning"></i>Pending Final Digital Verification ({{ final_verification_list|length }})</h2>
+    <span class="badge bg-warning text-dark">Admin Verified</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>App ID</th><th>Branch</th><th>Student</th><th>Document</th><th>Updated</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for f in final_verification_list %}
+          <tr>
+            <td><code>{{ f.application_uid }}</code></td>
+            <td><span class="badge bg-light text-dark border">{{ f.dept_code }}</span></td>
+            <td>{{ f.student_name }}<div class="text-muted" style="font-size:0.74rem;">{{ f.usn }}</div></td>
+            <td>{{ f.doc_name }}</td>
+            <td>{{ f.updated_at }}</td>
+            <td>
+              <a href="{{ url_for('principal.application_detail', app_id=f.id) }}" class="btn btn-sm btn-success fw-semibold">
+                <i class="fa-solid fa-stamp me-1"></i>Digitally Verify &amp; Issue
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No applications pending final digital verification.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="POST" action="{{ url_for('principal.bulk_approve') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="card border shadow-sm h-100">
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <h2 class="h6 mb-0 fw-bold text-primary">Principal Approval Queue</h2>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-success fw-semibold">
+              <i class="fa-solid fa-check-double me-1"></i>Bulk Approve Selected
+            </button>
+            <a href="{{ url_for('principal.applications') }}" class="btn btn-sm btn-outline-primary">Full Queue</a>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="selectAllBulk" title="Select all eligible"></th>
+                <th>App ID</th><th>Branch</th><th>Student</th><th>Document</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in awaiting_list %}
+                {% set label, color = a.status|status_badge %}
+                {% set can_bulk = a.status == 'hod_approved' and a.doc_code in ('BONAFIDE', 'STUDY') %}
+                <tr>
+                  <td>
+                    {% if can_bulk %}
+                      <input type="checkbox" name="app_ids" value="{{ a.id }}" class="bulk-app-checkbox form-check-input">
+                    {% endif %}
+                  </td>
+                  <td><code>{{ a.application_uid }}</code></td>
+                  <td><span class="badge bg-secondary">{{ a.dept_code }}</span></td>
+                  <td>{{ a.student_name }}<br><code class="small">{{ a.usn }}</code></td>
+                  <td>{{ a.doc_name }}</td>
+                  <td>
+                    <span class="badge bg-{{ color }}">{{ label }}</span>
+                    {% set sla = a.updated_at|sla_badge(a.status) %}
+                    {% if sla %}<br><span class="badge bg-{{ sla[1] }} mt-1" style="font-size:0.68rem;">{{ sla[0] }}</span>{% endif %}
+                  </td>
+                  <td class="text-nowrap">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            data-bs-toggle="modal" data-bs-target="#previewDraftModal"
+                            data-preview-url="{{ url_for('principal.preview_draft', app_id=a.id) }}"
+                            data-app-uid="{{ a.application_uid }}" title="Preview Draft PDF">
+                      <i class="fa-solid fa-file-pdf"></i>
+                    </button>
+                    <a href="{{ url_for('principal.application_detail', app_id=a.id) }}" class="btn btn-sm btn-primary">Review</a>
+                    {% if a.status == 'hod_approved' %}
+                      <button type="button" class="btn btn-sm btn-outline-danger"
+                              data-bs-toggle="modal" data-bs-target="#rejectReasonModal"
+                              data-reject-url="{{ url_for('principal.application_detail', app_id=a.id) }}"
+                              data-app-uid="{{ a.application_uid }}">
+                        Reject
+                      </button>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No applications awaiting final approval.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border shadow-sm h-100">
+      <div class="card-header bg-white fw-bold text-primary">Recently Processed</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light"><tr><th>App ID</th><th>Student</th><th>Decision</th></tr></thead>
+          <tbody>
+            {% for r in recent_processed %}
+              <tr>
+                <td><code>{{ r.application_uid }}</code></td>
+                <td>{{ r.student_name }} ({{ r.dept_code }})</td>
+                <td><span class="badge bg-secondary text-uppercase">{{ r.decision }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="text-center text-muted py-4">No decisions recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "partials/approval_modals.html" %}
+<div class="mt-4">
+  {% include "partials/analytics_section.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "admin/admin_base.html" %}
+{% block title %}Student Records - Admin{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin</a></li>
+<li class="breadcrumb-item active">Student Records</li>
+{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h2 class="h5 fw-bold text-primary mb-0">Student Record Management</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin.add_student') }}" class="btn btn-primary btn-sm">
+      <i class="fa-solid fa-user-plus me-1"></i>Add Student
+    </a>
+    <a href="{{ url_for('admin.bulk_import_students') }}" class="btn btn-outline-primary btn-sm">
+      <i class="fa-solid fa-file-csv me-1"></i>Bulk CSV Import
+    </a>
+  </div>
+</div>
+
+<div class="card border shadow-sm mb-3">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Search USN / Name / Email</label>
+        <input type="text" name="search" class="form-control form-control-sm" value="{{ search }}" placeholder="Search...">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Department</label>
+        <select name="department_id" class="form-select form-select-sm">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d.id }}" {% if dept_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Semester</label>
+        <select name="semester" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for s in range(1, 9) %}
+            <option value="{{ s }}" {% if semester == s %}selected{% endif %}>Sem {{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr><th>USN</th><th>Full Name</th><th>Department</th><th>Sem</th><th>Academic Year</th><th>Email</th><th>Mobile</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+          <tr>
+            <td><code>{{ s.usn }}</code></td>
+            <td class="fw-semibold">{{ s.full_name }}</td>
+            <td><span class="badge bg-secondary">{{ s.dept_code }}</span></td>
+            <td>{{ s.semester }}</td>
+            <td>{{ s.academic_year }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.mobile }}</td>
+            <td><a href="{{ url_for('admin.edit_student', student_id=s.id) }}" class="btn btn-sm btn-outline-primary">View / Edit</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No student records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CSV Import Modal -->
+<div class="modal fade" id="csvModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="POST" action="{{ url_for('admin.import_students_csv') }}" enctype="multipart/form-data" class="modal-content">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h5 class="modal-title">Import Students via CSV</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body small">
+        <p class="text-muted">Required CSV columns: <code>usn,full_name,email,mobile,department_code,semester,academic_year,admission_year</code></p>
+        <input type="file" name="csv_file" class="form-control" accept=".csv" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary btn-sm">Upload &amp; Import</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

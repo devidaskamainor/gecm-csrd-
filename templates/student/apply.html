@@ -1,0 +1,64 @@
+{% extends "student/student_base.html" %}
+{% block title %}Apply for Document - {{ college_code }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('student.dashboard') }}">Student</a></li>
+<li class="breadcrumb-item active">Apply for Document</li>
+{% endblock %}
+{% block dashboard_content %}
+<div class="card border shadow-sm">
+  <div class="card-header bg-white fw-bold text-primary">
+    <i class="fa-solid fa-file-circle-plus me-2"></i>New Document Application
+  </div>
+  <div class="card-body">
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Document Type *</label>
+          <select name="document_type_id" id="docTypeSelect" class="form-select" required>
+            {% for dt in doc_types %}
+              <option value="{{ dt.id }}" data-code="{{ dt.code }}" data-req="{{ dt.requires_supporting_doc }}"
+                      {% if dt.code == selected_code %}selected{% endif %}>
+                {{ dt.name }} ({{ dt.processing_days }} days)
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Required By Date</label>
+          <input type="date" name="required_by_date" class="form-control">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Purpose of Application *</label>
+          <input type="text" name="purpose" class="form-control" placeholder="e.g., Bank Education Loan / Passport Verification / Higher Studies" required minlength="5">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Number of Copies</label>
+          <input type="number" name="copies" class="form-control" value="1" min="1" max="5">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Semester (for Marks Card / Study)</label>
+          <input type="text" name="semester_requested" class="form-control" value="Semester {{ student.semester }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Target Institution / Organization</label>
+          <input type="text" name="institution_name" class="form-control" placeholder="Optional">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Supporting Document (PDF / PNG / JPG, max 5MB)</label>
+          <input type="file" name="supporting_doc" class="form-control" accept=".pdf,.png,.jpg,.jpeg">
+          <div class="form-text">Mandatory for Transfer Certificate (attach No-Dues / Fee Clearance). Optional for others.</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Additional Remarks</label>
+          <textarea name="remarks" class="form-control" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="mt-4 d-flex justify-content-end gap-2">
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4 fw-semibold">Submit Application</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

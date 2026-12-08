@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Contact Us - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card border shadow-sm h-100">
+      <div class="card-body p-4">
+        <h2 class="h5 text-primary fw-bold mb-3">Academic Records Cell</h2>
+        <p class="small mb-2"><strong>Institution:</strong> {{ college_name }}</p>
+        <p class="small mb-2"><strong>Affiliation:</strong> Affiliated to VTU, Belagavi | Approved by AICTE (Est. 2019)</p>
+        <p class="small mb-2"><strong>Department:</strong> Department of Technical Education, Govt. of Karnataka</p>
+        <p class="small mb-2"><strong>Address:</strong> {{ college_address }}</p>
+        <p class="small mb-2"><strong>Hours:</strong> {{ college_hours }}</p>
+        <p class="small mb-2"><strong>Phone:</strong> <a href="tel:{{ college_phone }}">{{ college_phone }}</a></p>
+        <p class="small mb-0"><strong>Email:</strong> <a href="mailto:{{ college_email }}">{{ college_email }}</a></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card border shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5 text-primary fw-bold mb-3">Send an Inquiry</h2>
+        <form method="POST" action="{{ url_for('public.contact') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Full Name</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">USN / Email</label>
+            <input type="text" name="email" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Message</label>
+            <textarea name="message" class="form-control" rows="3" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Inquiry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Account Settings - {{ college_code }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border shadow-sm mb-4">
+      <div class="card-header bg-white fw-bold text-primary">
+        <i class="fa-solid fa-user-gear me-2"></i>Account &amp; Security Settings
+      </div>
+      <div class="card-body small">
+        <div class="row g-3">
+          <div class="col-md-6"><strong>Name:</strong> {{ user.full_name }}</div>
+          <div class="col-md-6"><strong>Username / USN:</strong> <code>{{ user.username }}</code></div>
+          <div class="col-md-6"><strong>Email:</strong> {{ user.email }}
+            {% if user.email_verified %}
+              <span class="badge bg-success ms-1">Verified</span>
+            {% else %}
+              <span class="badge bg-warning text-dark ms-1">Unverified</span>
+              <a href="{{ url_for('auth.resend_verification') }}" class="ms-2">Verify Now</a>
+            {% endif %}
+          </div>
+          <div class="col-md-6"><strong>Role:</strong> <span class="badge bg-secondary text-uppercase">{{ user.role }}</span></div>
+        </div>
+        <hr>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('auth.redirect_by_role') }}" class="btn btn-outline-primary btn-sm">Back to Dashboard</a>
+          <form method="POST" action="{{ url_for('auth.revisit_onboarding') }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-info btn-sm">
+              <i class="fa-solid fa-compass me-1"></i>Revisit Portal Onboarding Guide
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="card border shadow-sm mb-4">
+      <div class="card-header bg-white fw-bold text-primary">
+        <i class="fa-solid fa-key me-2"></i>Change Password
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('auth.change_password') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Current Password *</label>
+              <input type="password" name="current_password" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">New Password *</label>
+              <input type="password" name="new_password" class="form-control form-control-sm" minlength="6" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Confirm New Password *</label>
+              <input type="password" name="confirm_password" class="form-control form-control-sm" minlength="6" required>
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold">Update Password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Two-Factor Authentication (TOTP 2FA) -->
+    <div class="card border shadow-sm mb-4">
+      <div class="card-header bg-white fw-bold text-primary d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-shield-halved me-2"></i>Two-Factor Authentication (Authenticator App)</span>
+        {% if user.totp_enabled %}
+          <span class="badge bg-success">Enabled</span>
+        {% else %}
+          <span class="badge bg-secondary">Not Enabled</span>
+        {% endif %}
+      </div>
+      <div class="card-body small">
+        {% if recovery_codes %}
+          <div class="alert alert-success">
+            <strong>Save your backup recovery codes now (shown only once):</strong>
+            <div class="mt-2 d-flex flex-wrap gap-2">
+              {% for rc in recovery_codes %}
+                <code class="px-2 py-1 bg-white border rounded">{{ rc }}</code>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if user.totp_enabled %}
+          <p class="text-muted">Two-Factor Authentication is active on your account. Enter your current password to disable it.</p>
+          <form method="POST" action="{{ url_for('auth.disable_2fa') }}" class="row g-2 align-items-end">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Current Password *</label>
+              <input type="password" name="current_password" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-6">
+              <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold">Disable 2FA</button>
+            </div>
+          </form>
+        {% else %}
+          <p class="text-muted">Protect your portal account with a TOTP authenticator app (Google Authenticator, Microsoft Authenticator, or Authy).</p>
+          {% if totp_qr_b64 %}
+            <div class="row g-3 align-items-center mb-3">
+              <div class="col-auto">
+                <img src="data:image/png;base64,{{ totp_qr_b64 }}" alt="2FA QR Code" class="border rounded p-1 bg-white" style="width: 150px; height: 150px;">
+              </div>
+              <div class="col">
+                <p class="mb-1"><strong>Manual Secret Key:</strong> <code>{{ pending_totp_secret }}</code></p>
+                <form method="POST" action="{{ url_for('auth.enable_2fa') }}" class="row g-2">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">6-Digit Code *</label>
+                    <input type="text" name="totp_code" class="form-control form-control-sm" placeholder="123456" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Current Password *</label>
+                    <input type="password" name="current_password" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn btn-success btn-sm fw-semibold">Verify &amp; Enable 2FA</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          {% else %}
+            <form method="POST" action="{{ url_for('auth.setup_2fa') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold">Begin 2FA Setup</button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Delete / Deactivate Account -->
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-danger text-white fw-bold">
+        <i class="fa-solid fa-user-slash me-2"></i>Deactivate / Delete Portal Account
+      </div>
+      <div class="card-body">
+        <div class="alert alert-warning small">
+          <strong>Important Institutional Retention Policy:</strong> Deactivating your account permanently disables portal login access and scrambles your password. Official academic records, approval history, and issued certificate verification records are retained by {{ college_name }} for institutional audit and verification purposes.
+        </div>
+        <form method="POST" action="{{ url_for('auth.delete_account') }}" onsubmit="return confirm('Are you sure you want to deactivate your portal account?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Reason (Optional)</label>
+            <input type="text" name="reason" class="form-control form-control-sm" placeholder="e.g., Course completed">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Confirm Current Password *</label>
+            <input type="password" name="current_password" class="form-control" required>
+          </div>
+          <div class="form-check mb-3 small">
+            <input class="form-check-input" type="checkbox" name="confirm_delete" value="yes" id="confirmDeleteCheck" required>
+            <label class="form-check-label" for="confirmDeleteCheck">
+              I understand that my portal login will be deactivated while official academic and issued certificate records remain archived.
+            </label>
+          </div>
+          <button type="submit" class="btn btn-danger fw-semibold">Deactivate My Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

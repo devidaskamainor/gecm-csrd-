@@ -1,0 +1,21 @@
+{% extends "dashboard_base.html" %}
+{% block sidebar_links %}
+<a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+  <i class="fa-solid fa-chart-line"></i> Dashboard &amp; Analytics
+</a>
+<a class="nav-link {% if request.endpoint in ('admin.students', 'admin.add_student', 'admin.edit_student', 'admin.bulk_import_students') %}active{% endif %}" href="{{ url_for('admin.students') }}">
+  <i class="fa-solid fa-users"></i> Student Records
+</a>
+<a class="nav-link {% if request.endpoint == 'admin.bulk_import_students' %}active{% endif %}" href="{{ url_for('admin.bulk_import_students') }}">
+  <i class="fa-solid fa-file-csv"></i> Bulk Onboarding
+</a>
+<a class="nav-link {% if request.endpoint in ('admin.documents', 'admin.process_document') %}active{% endif %}" href="{{ url_for('admin.documents') }}">
+  <i class="fa-solid fa-file-signature"></i> Document Issuance
+</a>
+<a class="nav-link {% if request.endpoint == 'admin.audit_logs' %}active{% endif %}" href="{{ url_for('admin.audit_logs') }}">
+  <i class="fa-solid fa-clipboard-list"></i> Audit Trail
+</a>
+<a class="nav-link {% if request.endpoint == 'admin.backups' %}active{% endif %}" href="{{ url_for('admin.backups') }}">
+  <i class="fa-solid fa-database"></i> Database Backups
+</a>
+{% endblock %}
